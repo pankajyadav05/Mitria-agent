@@ -1,111 +1,115 @@
-import { z } from 'zod'
+import { z } from "zod";
 
 /**
- * BrowserOS Provider type enum
+ * Mitria Provider type enum
  */
-export const BrowserOSProviderTypeSchema = z.enum([
-  'browseros',
-  'openai',
-  'openai_compatible',
-  'anthropic',
-  'google_gemini',
-  'ollama',
-  'openrouter',
-  'custom'
-])
-export type BrowserOSProviderType = z.infer<typeof BrowserOSProviderTypeSchema>
+export const MitriaProviderTypeSchema = z.enum([
+  "mitria",
+  "openai",
+  "openai_compatible",
+  "anthropic",
+  "google_gemini",
+  "ollama",
+  "openrouter",
+  "custom",
+]);
+export type MitriaProviderType = z.infer<typeof MitriaProviderTypeSchema>;
 
 /**
  * Provider capabilities configuration
  */
 export const ProviderCapabilitiesSchema = z.object({
-  supportsImages: z.boolean().optional()  // Whether the provider supports image inputs
-})
+  supportsImages: z.boolean().optional(), // Whether the provider supports image inputs
+});
 
 /**
  * Model configuration for a provider
  */
 export const ModelConfigSchema = z.object({
-  contextWindow: z.union([z.number(), z.string()]).transform(val => {
-    // Convert string to number if needed (from Chrome settings UI)
-    return typeof val === 'string' ? parseInt(val, 10) : val
-  }).optional(),  // Maximum context window size
-  temperature: z.union([z.number(), z.string()]).transform(val => {
-    // Convert string to number if needed (from Chrome settings UI)
-    return typeof val === 'string' ? parseFloat(val) : val
-  }).pipe(z.number().min(0).max(2)).optional()  // Default temperature setting
-})
+  contextWindow: z
+    .union([z.number(), z.string()])
+    .transform((val) => {
+      // Convert string to number if needed (from Chrome settings UI)
+      return typeof val === "string" ? parseInt(val, 10) : val;
+    })
+    .optional(), // Maximum context window size
+  temperature: z
+    .union([z.number(), z.string()])
+    .transform((val) => {
+      // Convert string to number if needed (from Chrome settings UI)
+      return typeof val === "string" ? parseFloat(val) : val;
+    })
+    .pipe(z.number().min(0).max(2))
+    .optional(), // Default temperature setting
+});
 
 /**
- * Individual provider configuration from BrowserOS
+ * Individual provider configuration from Mitria
  */
-export const BrowserOSProviderSchema = z.object({
-  id: z.string(),  // Unique provider identifier
-  name: z.string(),  // Display name for the provider
-  type: BrowserOSProviderTypeSchema,  // Provider type
-  isDefault: z.boolean(),  // Whether this is the default provider
-  isBuiltIn: z.boolean(),  // Whether this is a built-in provider
-  baseUrl: z.string().optional(),  // API base URL
-  apiKey: z.string().optional(),  // API key for authentication
-  modelId: z.string().optional(),  // Model identifier
-  capabilities: ProviderCapabilitiesSchema.optional(),  // Provider capabilities
-  modelConfig: ModelConfigSchema.optional(),  // Model configuration
-  createdAt: z.string(),  // ISO timestamp of creation
-  updatedAt: z.string()  // ISO timestamp of last update
-})
+export const MitriaProviderSchema = z.object({
+  id: z.string(), // Unique provider identifier
+  name: z.string(), // Display name for the provider
+  type: MitriaProviderTypeSchema, // Provider type
+  isDefault: z.boolean(), // Whether this is the default provider
+  isBuiltIn: z.boolean(), // Whether this is a built-in provider
+  baseUrl: z.string().optional(), // API base URL
+  apiKey: z.string().optional(), // API key for authentication
+  modelId: z.string().optional(), // Model identifier
+  capabilities: ProviderCapabilitiesSchema.optional(), // Provider capabilities
+  modelConfig: ModelConfigSchema.optional(), // Model configuration
+  createdAt: z.string(), // ISO timestamp of creation
+  updatedAt: z.string(), // ISO timestamp of last update
+});
 
-export type BrowserOSProvider = z.infer<typeof BrowserOSProviderSchema>
+export type MitriaProvider = z.infer<typeof MitriaProviderSchema>;
 
 /**
- * Complete BrowserOS providers configuration
+ * Complete Mitria providers configuration
  */
-export const BrowserOSProvidersConfigSchema = z.object({
-  defaultProviderId: z.string(),  // ID of the default provider
-  providers: z.array(BrowserOSProviderSchema)  // List of all providers
-})
+export const MitriaProvidersConfigSchema = z.object({
+  defaultProviderId: z.string(), // ID of the default provider
+  providers: z.array(MitriaProviderSchema), // List of all providers
+});
 
-export type BrowserOSProvidersConfig = z.infer<typeof BrowserOSProvidersConfigSchema>
+export type MitriaProvidersConfig = z.infer<typeof MitriaProvidersConfigSchema>;
 
 /**
  * Preference object returned by chrome.browserOS.getPref
  */
-export const BrowserOSPrefObjectSchema = z.object({
-  key: z.string(),  // Preference key
-  type: z.string(),  // Preference type
-  value: z.any()  // Preference value (string for JSON preferences)
-})
+export const MitriaPrefObjectSchema = z.object({
+  key: z.string(), // Preference key
+  type: z.string(), // Preference type
+  value: z.any(), // Preference value (string for JSON preferences)
+});
 
-export type BrowserOSPrefObject = z.infer<typeof BrowserOSPrefObjectSchema>
+export type MitriaPrefObject = z.infer<typeof MitriaPrefObjectSchema>;
 
 /**
- * Browser preference keys for BrowserOS
+ * Browser preference keys for Mitria
  */
-export const BROWSEROS_PREFERENCE_KEYS = {
-  PROVIDERS: 'browseros.providers'
-} as const
+export const MITRIA_PREFERENCE_KEYS = {
+  PROVIDERS: "browseros.providers",
+} as const;
 
-export const DEFAULT_BROWSEROS_PROVIDER_ID = 'browseros'
+export const DEFAULT_MITRIA_PROVIDER_ID = "mitria";
 
-export function createDefaultBrowserOSProvider(): BrowserOSProvider {
-  const timestamp = new Date().toISOString()
+export function createDefaultMitriaProvider(): MitriaProvider {
+  const timestamp = new Date().toISOString();
   return {
-    id: DEFAULT_BROWSEROS_PROVIDER_ID,
-    name: 'BrowserOS',
-    type: 'browseros',
+    id: DEFAULT_MITRIA_PROVIDER_ID,
+    name: "Mitria",
+    type: "mitria",
     isDefault: true,
     isBuiltIn: true,
     createdAt: timestamp,
-    updatedAt: timestamp
-  }
+    updatedAt: timestamp,
+  };
 }
 
-export function createDefaultProvidersConfig(): BrowserOSProvidersConfig {
-  const provider = createDefaultBrowserOSProvider()
+export function createDefaultProvidersConfig(): MitriaProvidersConfig {
+  const provider = createDefaultMitriaProvider();
   return {
     defaultProviderId: provider.id,
-    providers: [provider]
-  }
+    providers: [provider],
+  };
 }
-
-
-

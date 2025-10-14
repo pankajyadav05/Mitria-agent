@@ -1,65 +1,63 @@
-import React, { useState, useEffect } from 'react'
-import { useSettingsStore } from '@/sidepanel/stores/settingsStore'
-import {
-  Bot, Settings, Menu, X, Moon, Sun, Cloud
-} from 'lucide-react'
+import React, { useState, useEffect } from "react";
+import { useSettingsStore } from "@/sidepanel/stores/settingsStore";
+import { Bot, Settings, Menu, X, Moon, Sun, Cloud } from "lucide-react";
 
 interface SidebarItem {
-  id: string
-  label: string
-  icon: React.ElementType
-  disabled?: boolean
+  id: string;
+  label: string;
+  icon: React.ElementType;
+  disabled?: boolean;
 }
 
 const sidebarItems: SidebarItem[] = [
-  { id: 'browseros-ai', label: 'BrowserOS AI', icon: Bot }
-]
+  { id: "mitria-ai", label: "Mitria AI", icon: Bot },
+];
 
 interface SettingsLayoutProps {
-  children: React.ReactNode
+  children: React.ReactNode;
 }
 
 export function SettingsLayout({ children }: SettingsLayoutProps) {
-  const { theme, setTheme } = useSettingsStore()
-  const [activeSection, setActiveSection] = useState('browseros-ai')
-  const [sidebarOpen, setSidebarOpen] = useState(false)
+  const { theme, setTheme } = useSettingsStore();
+  const [activeSection, setActiveSection] = useState("mitria-ai");
+  const [sidebarOpen, setSidebarOpen] = useState(false);
 
   // Close sidebar on larger screens
   useEffect(() => {
     const handleResize = () => {
       if (window.innerWidth >= 768) {
-        setSidebarOpen(false)
+        setSidebarOpen(false);
       }
-    }
+    };
 
-    window.addEventListener('resize', handleResize)
-    return () => window.removeEventListener('resize', handleResize)
-  }, [])
+    window.addEventListener("resize", handleResize);
+    return () => window.removeEventListener("resize", handleResize);
+  }, []);
 
   const handleSectionClick = (sectionId: string, disabled?: boolean) => {
     if (!disabled) {
-      setActiveSection(sectionId)
-      setSidebarOpen(false) // Close on mobile after selection
+      setActiveSection(sectionId);
+      setSidebarOpen(false); // Close on mobile after selection
     }
-  }
+  };
 
   const getThemeIcon = () => {
     switch (theme) {
-      case 'dark':
-        return <Moon className="w-5 h-5" />
-      case 'gray':
-        return <Cloud className="w-5 h-5" />
+      case "dark":
+        return <Moon className="w-5 h-5" />;
+      case "gray":
+        return <Cloud className="w-5 h-5" />;
       default:
-        return <Sun className="w-5 h-5" />
+        return <Sun className="w-5 h-5" />;
     }
-  }
+  };
 
   const cycleTheme = () => {
-    const themes: Array<'light' | 'dark' | 'gray'> = ['light', 'dark', 'gray']
-    const currentIndex = themes.indexOf(theme)
-    const nextIndex = (currentIndex + 1) % themes.length
-    setTheme(themes[nextIndex])
-  }
+    const themes: Array<"light" | "dark" | "gray"> = ["light", "dark", "gray"];
+    const currentIndex = themes.indexOf(theme);
+    const nextIndex = (currentIndex + 1) % themes.length;
+    setTheme(themes[nextIndex]);
+  };
 
   return (
     <div className="flex flex-col h-screen bg-background overflow-hidden">
@@ -84,7 +82,12 @@ export function SettingsLayout({ children }: SettingsLayoutProps) {
             </button>
 
             {/* Settings Title */}
-            <h1 className="text-[20px] font-medium" style={{ fontFamily: 'Arial, sans-serif' }}>Settings</h1>
+            <h1
+              className="text-[20px] font-medium"
+              style={{ fontFamily: "Arial, sans-serif" }}
+            >
+              Settings
+            </h1>
           </div>
 
           {/* Theme Toggle */}
@@ -105,13 +108,22 @@ export function SettingsLayout({ children }: SettingsLayoutProps) {
           className={`
             settings-sidebar fixed md:relative w-[240px] h-full z-30 md:z-auto
             transform transition-transform md:transform-none
-            ${sidebarOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0'}
+            ${
+              sidebarOpen
+                ? "translate-x-0"
+                : "-translate-x-full md:translate-x-0"
+            }
           `}
         >
           <div className="flex flex-col h-full">
             {/* Sidebar Header - Mobile only */}
             <div className="flex md:hidden items-center justify-between p-4 border-b border-border">
-              <h2 className="text-lg font-medium" style={{ fontFamily: 'Arial, sans-serif' }}>Menu</h2>
+              <h2
+                className="text-lg font-medium"
+                style={{ fontFamily: "Arial, sans-serif" }}
+              >
+                Menu
+              </h2>
               <button
                 onClick={() => setSidebarOpen(false)}
                 className="p-1 hover:bg-accent rounded-md transition-colors"
@@ -123,14 +135,14 @@ export function SettingsLayout({ children }: SettingsLayoutProps) {
             {/* Sidebar Items */}
             <div className="flex-1 overflow-y-auto pt-2">
               {sidebarItems.map((item) => {
-                const Icon = item.icon
+                const Icon = item.icon;
                 return (
                   <div
                     key={item.id}
                     className={`
                       settings-sidebar-item
-                      ${activeSection === item.id ? 'active' : ''}
-                      ${item.disabled ? 'opacity-50 cursor-not-allowed' : ''}
+                      ${activeSection === item.id ? "active" : ""}
+                      ${item.disabled ? "opacity-50 cursor-not-allowed" : ""}
                     `}
                     onClick={() => handleSectionClick(item.id, item.disabled)}
                   >
@@ -138,9 +150,14 @@ export function SettingsLayout({ children }: SettingsLayoutProps) {
                       className="absolute left-5 w-5 h-5 flex-shrink-0"
                       style={{ strokeWidth: 1.5 }}
                     />
-                    <span className="font-normal" style={{ fontFamily: 'Arial, sans-serif' }}>{item.label}</span>
+                    <span
+                      className="font-normal"
+                      style={{ fontFamily: "Arial, sans-serif" }}
+                    >
+                      {item.label}
+                    </span>
                   </div>
-                )
+                );
               })}
             </div>
           </div>
@@ -148,11 +165,9 @@ export function SettingsLayout({ children }: SettingsLayoutProps) {
 
         {/* Main Content */}
         <main className="flex-1 overflow-y-auto min-w-0">
-          <div className="max-w-[696px] mx-auto px-6 py-8">
-            {children}
-          </div>
+          <div className="max-w-[696px] mx-auto px-6 py-8">{children}</div>
         </main>
       </div>
     </div>
-  )
+  );
 }

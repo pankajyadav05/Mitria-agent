@@ -1,25 +1,24 @@
-import React from 'react'
-import { Zap, Loader2 } from 'lucide-react'
-import { Button } from '@/sidepanel/components/ui/button'
-import { useTeachModeStore } from './teachmode.store'
+import React from "react";
+import { Zap, Loader2 } from "lucide-react";
+import { Button } from "@/sidepanel/components/ui/button";
+import { useTeachModeStore } from "./teachmode.store";
 
 export function TeachModeProcessing() {
-  const { setMode, preprocessingStatus } = useTeachModeStore()
+  const { setMode, preprocessingStatus } = useTeachModeStore();
 
   const handleCancel = () => {
     // Return to home (processing continues in background)
-    setMode('idle')
-  }
+    setMode("idle");
+  };
 
   // Calculate progress safely
-  const currentStep = preprocessingStatus?.progress || 0
-  const totalSteps = preprocessingStatus?.total || 0
-  const progressPercent = totalSteps > 0
-    ? Math.round((currentStep / totalSteps) * 100)
-    : 0
+  const currentStep = preprocessingStatus?.progress || 0;
+  const totalSteps = preprocessingStatus?.total || 0;
+  const progressPercent =
+    totalSteps > 0 ? Math.round((currentStep / totalSteps) * 100) : 0;
 
   // Get current action type from structured data
-  const currentAction = preprocessingStatus?.actionType || 'workflow'
+  const currentAction = preprocessingStatus?.actionType || "workflow";
 
   return (
     <div className="flex flex-col h-full bg-background-alt">
@@ -28,7 +27,7 @@ export function TeachModeProcessing() {
         <div className="flex items-center justify-center">
           <h2 className="text-lg font-semibold text-muted-foreground flex items-center gap-1">
             <span>Processing</span>
-            <span className="text-[hsl(var(--brand))]">BrowserOS</span>
+            <span className="text-[hsl(var(--brand))]">Mitria</span>
             <span>Workflow</span>
           </h2>
         </div>
@@ -55,7 +54,9 @@ export function TeachModeProcessing() {
             <div className="flex justify-between items-center text-sm">
               <span className="font-medium text-foreground">
                 {totalSteps > 0 ? (
-                  <>Step {currentStep} of {totalSteps}</>
+                  <>
+                    Step {currentStep} of {totalSteps}
+                  </>
                 ) : (
                   <>Preparing...</>
                 )}
@@ -70,8 +71,8 @@ export function TeachModeProcessing() {
               <div
                 className="h-full bg-gradient-to-r from-[hsl(var(--brand))] to-[hsl(var(--brand))]/80 transition-all duration-500 ease-out rounded-full"
                 style={{
-                  width: `${progressPercent || 5}%`,  // Minimum 5% for visibility
-                  minWidth: progressPercent === 0 ? '20px' : undefined  // Small indicator even at 0%
+                  width: `${progressPercent || 5}%`, // Minimum 5% for visibility
+                  minWidth: progressPercent === 0 ? "20px" : undefined, // Small indicator even at 0%
                 }}
               />
               {/* Shimmer effect for active processing */}
@@ -88,7 +89,7 @@ export function TeachModeProcessing() {
               <div className="text-sm font-medium text-foreground flex items-center justify-center gap-2">
                 <Loader2 className="w-4 h-4 animate-spin" />
                 <span className="capitalize">
-                  {preprocessingStatus ? currentAction : 'Initializing'} action
+                  {preprocessingStatus ? currentAction : "Initializing"} action
                 </span>
               </div>
             </div>
@@ -103,16 +104,12 @@ export function TeachModeProcessing() {
 
           {/* Back button - processing continues in background */}
           <div className="mt-8">
-            <Button
-              onClick={handleCancel}
-              variant="ghost"
-              size="sm"
-            >
+            <Button onClick={handleCancel} variant="ghost" size="sm">
               Back to Workflows
             </Button>
           </div>
         </div>
       </div>
     </div>
-  )
+  );
 }
