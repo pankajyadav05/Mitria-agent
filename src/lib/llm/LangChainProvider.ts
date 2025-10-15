@@ -27,13 +27,12 @@ const DEFAULT_OPENAI_MODEL = "gpt-4o";
 const DEFAULT_ANTHROPIC_MODEL = "claude-4-sonnet";
 const DEFAULT_OLLAMA_MODEL = "qwen3:4b";
 const DEFAULT_OLLAMA_BASE_URL = "http://127.0.0.1:11434";
-const BROWSEROS_DEFAULT_PROXY_URL = "https://llm.browseros.com/default/";
 const BROWSEROS_FAST_LLM_PROXY_URL = "https://llm.browseros.com/fast/";
 const BROWSEROS_SMART_LLM_PROXY_URL = "https://llm.browseros.com/smart/";
 const DEFAULT_BROWSEROS_MODEL_FAMILY_URL =
   "https://llm.browseros.com/api/model_family";
 const DEFAULT_BROWSEROS_MODEL = "openai"; // Fallback model family
-const DEFAULT_GEMINI_MODEL = "gemini-2.5-computer-use-preview-10-2025";
+const DEFAULT_GEMINI_MODEL = "gemini-2.5-flash";
 const DEFAULT_INTELLIGENCE = "high";
 
 // LLM options schema

@@ -93,20 +93,20 @@ export const MITRIA_PREFERENCE_KEYS = {
 
 export const DEFAULT_MITRIA_PROVIDER_ID = "mitria";
 
-export function createDefaultMitriaProvider(): MitriaProvider {
-  const timestamp = new Date().toISOString();
-  return {
-    id: DEFAULT_MITRIA_PROVIDER_ID,
-    name: "Mitria",
-    type: "mitria",
-    isDefault: false,
-    isBuiltIn: true,
-    createdAt: timestamp,
-    updatedAt: timestamp,
-  };
-}
+// export function createDefaultMitriaProvider(): MitriaProvider {
+//   const timestamp = new Date().toISOString();
+//   return {
+//     id: DEFAULT_MITRIA_PROVIDER_ID,
+//     name: "Mitria",
+//     type: "mitria",
+//     isDefault: false,
+//     isBuiltIn: true,
+//     createdAt: timestamp,
+//     updatedAt: timestamp,
+//   };
+// }
 
-export function createGeminiProvider(): MitriaProvider {
+export function createDefaultMitriaProvider(): MitriaProvider {
   const timestamp = new Date().toISOString();
   return {
     id: "gemini",
@@ -114,7 +114,7 @@ export function createGeminiProvider(): MitriaProvider {
     type: "google_gemini",
     isDefault: true,
     isBuiltIn: true,
-    modelId: "gemini-2.5-computer-use-preview-10-2025",
+    modelId: "gemini-2.5-flash",
     capabilities: {
       supportsImages: true,
     },
@@ -125,11 +125,11 @@ export function createGeminiProvider(): MitriaProvider {
 }
 
 export function createDefaultProvidersConfig(): MitriaProvidersConfig {
-  const provider = createDefaultMitriaProvider();
-  const geminiProvider = createGeminiProvider();
+  // const provider = createDefaultMitriaProvider();
+  const geminiProvider = createDefaultMitriaProvider();
 
   return {
     defaultProviderId: geminiProvider.id, // Gemini is now the default
-    providers: [provider, geminiProvider],
+    providers: [geminiProvider],
   };
 }

@@ -126,7 +126,7 @@ export function SettingsDialog({ isOpen, onClose }: SettingsDialogProps) {
                   </p>
                 </div>
 
-                <div className="space-y-3">
+                {/* <div className="space-y-3">
                   {links.map((link) => (
                     <button
                       key={link.title}
@@ -154,7 +154,7 @@ export function SettingsDialog({ isOpen, onClose }: SettingsDialogProps) {
                       />
                     </button>
                   ))}
-                </div>
+                </div> */}
 
                 <div className="mt-8 pt-6 border-t border-border">
                   <div className="text-xs text-muted-foreground text-center space-y-1">

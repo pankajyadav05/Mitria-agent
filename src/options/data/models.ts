@@ -31,14 +31,14 @@ export const MODELS_DATA: ModelsData = {
   ],
   google_gemini: [
     {
-      modelId: "gemini-2.5-computer-use-preview-10-2025",
+      modelId: "gemini-2.5-flash",
       contextLength: 1048576,
     }, // 1M context
-    { modelId: "gemini-2.5-pro", contextLength: 1048576 }, // 1M context
+    { modelId: "gemini-2.5-flash", contextLength: 1048576 }, // 1M context
   ],
   openrouter: [
     {
-      modelId: "google/gemini-2.5-computer-use-preview-10-2025",
+      modelId: "google/gemini-2.5-flash",
       contextLength: 1048576,
     },
     { modelId: "openai/gpt-4o", contextLength: 128000 },
