@@ -33,7 +33,7 @@ const BROWSEROS_SMART_LLM_PROXY_URL = "https://llm.browseros.com/smart/";
 const DEFAULT_BROWSEROS_MODEL_FAMILY_URL =
   "https://llm.browseros.com/api/model_family";
 const DEFAULT_BROWSEROS_MODEL = "openai"; // Fallback model family
-const DEFAULT_GEMINI_MODEL = "gemini-2.5-flash";
+const DEFAULT_GEMINI_MODEL = "gemini-2.5-computer-use-preview-10-2025";
 const DEFAULT_INTELLIGENCE = "high";
 
 // LLM options schema

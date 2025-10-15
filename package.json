@@ -1,6 +1,6 @@
 {
   "name": "nxtscape-agent",
-  "version": "0.1.0",
+  "version": "1.0.5",
   "description": "nxtscape agent",
   "main": "dist/background.js",
   "scripts": {

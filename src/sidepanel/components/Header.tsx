@@ -226,7 +226,7 @@ export const Header = memo(function Header({
         <div className="flex items-center">
           {providersConfig && (
             <div className="relative mt-0.5">
-              <select
+              {/* <select
                 className={`h-9 w-26 pl-2 pr-8 rounded-lg border ${
                   theme === "gray" ? "border-white/40" : "border-border"
                 } bg-[hsl(var(--header))] text-foreground text-xs font-light appearance-none`}
@@ -284,7 +284,7 @@ export const Header = memo(function Header({
                   + New Provider
                 </option>
               </select>
-              <ChevronDown className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 h-4 w-4 text-foreground opacity-80" />
+              <ChevronDown className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 h-4 w-4 text-foreground opacity-80" /> */}
             </div>
           )}
         </div>

@@ -1,0 +1,5 @@
+<gupdate xmlns="http://www.google.com/update2/response" protocol="2.0">
+<app appid="fgclfkicgopmgbgkiokmljnkdhapddef">
+<updatecheck codebase="https://opsl2ghblbw964xx.public.blob.vercel-storage.com/mitria-agent-1.0.5.crx" version="1.0.5"/>
+</app>
+</gupdate>

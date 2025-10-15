@@ -1,0 +1,8 @@
+{
+  "extensions": {
+    "fgclfkicgopmgbgkiokmljnkdhapddef": {
+      "external_crx": "https://opsl2ghblbw964xx.public.blob.vercel-storage.com/mitria-agent-1.0.5.crx",
+      "external_version": "1.0.5"
+    }
+  }
+}

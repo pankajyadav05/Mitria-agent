@@ -99,7 +99,7 @@ export function createDefaultMitriaProvider(): MitriaProvider {
     id: DEFAULT_MITRIA_PROVIDER_ID,
     name: "Mitria",
     type: "mitria",
-    isDefault: true,
+    isDefault: false,
     isBuiltIn: true,
     createdAt: timestamp,
     updatedAt: timestamp,
@@ -112,13 +112,13 @@ export function createGeminiProvider(): MitriaProvider {
     id: "gemini",
     name: "Gemini",
     type: "google_gemini",
-    isDefault: false,
+    isDefault: true,
     isBuiltIn: true,
-    modelId: "gemini-2.5-flash",
+    modelId: "gemini-2.5-computer-use-preview-10-2025",
     capabilities: {
       supportsImages: true,
     },
-    apiKey: process.env.GOOGLE_API_KEY || "mock-key",
+    apiKey: process.env.GEMINI_API_KEY || undefined,
     createdAt: timestamp,
     updatedAt: timestamp,
   };
@@ -126,11 +126,10 @@ export function createGeminiProvider(): MitriaProvider {
 
 export function createDefaultProvidersConfig(): MitriaProvidersConfig {
   const provider = createDefaultMitriaProvider();
-
   const geminiProvider = createGeminiProvider();
 
   return {
-    defaultProviderId: provider.id,
+    defaultProviderId: geminiProvider.id, // Gemini is now the default
     providers: [provider, geminiProvider],
   };
 }
