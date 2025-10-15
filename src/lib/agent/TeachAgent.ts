@@ -16,7 +16,11 @@ import { getLLM } from "@/lib/llm/LangChainProvider";
 import BrowserPage from "@/lib/browser/BrowserPage";
 import { PubSub } from "@/lib/pubsub";
 import { PubSubChannel } from "@/lib/pubsub/PubSubChannel";
-import { HumanInputResponse, PubSubEvent, TeachModeEventPayload } from "@/lib/pubsub/types";
+import {
+  HumanInputResponse,
+  PubSubEvent,
+  TeachModeEventPayload,
+} from "@/lib/pubsub/types";
 import { Logging } from "@/lib/utils/Logging";
 import { AbortError } from "@/lib/utils/Abortable";
 import { jsonParseToolOutput } from "@/lib/utils/utils";
@@ -52,10 +56,10 @@ import {
   DateTool,
   MCPTool,
 } from "@/lib/tools";
-import { GlowAnimationService } from '@/lib/services/GlowAnimationService';
+import { GlowAnimationService } from "@/lib/services/GlowAnimationService";
 import { TokenCounter } from "../utils/TokenCounter";
-import { wrapToolForMetrics } from '@/evals2/EvalToolWrapper';
-import { ENABLE_EVALS2 } from '@/config';
+import { wrapToolForMetrics } from "@/evals2/EvalToolWrapper";
+import { ENABLE_EVALS2 } from "@/config";
 import { type SemanticWorkflow } from "@/lib/teach-mode/types";
 
 // Constants
@@ -63,8 +67,8 @@ const MAX_PLANNER_ITERATIONS = 50;
 const MAX_EXECUTOR_ITERATIONS = 3;
 
 // Human input constants
-const HUMAN_INPUT_TIMEOUT = 600000;  // 10 minutes
-const HUMAN_INPUT_CHECK_INTERVAL = 500;  // Check every 500ms
+const HUMAN_INPUT_TIMEOUT = 600000; // 10 minutes
+const HUMAN_INPUT_CHECK_INTERVAL = 500; // Check every 500ms
 
 // Standard planner output schema
 const PlannerOutputSchema = z.object({
@@ -73,35 +77,46 @@ const PlannerOutputSchema = z.object({
     .describe("Restate the user's request in your own words for clarity"),
   executionHistory: z
     .string()
-    .describe("Briefly outline what actions have already been attempted, including any failures or notable outcomes"),
+    .describe(
+      "Briefly outline what actions have already been attempted, including any failures or notable outcomes"
+    ),
   currentState: z
     .string()
-    .describe("Summarize the current browser state, visible elements, and any relevant context from the screenshot"),
+    .describe(
+      "Summarize the current browser state, visible elements, and any relevant context from the screenshot"
+    ),
   challengesIdentified: z
     .string()
-    .describe("List any obstacles, errors, or uncertainties that may impact progress (e.g., high error rate, missing elements, repeated failures)"),
+    .describe(
+      "List any obstacles, errors, or uncertainties that may impact progress (e.g., high error rate, missing elements, repeated failures)"
+    ),
   stepByStepReasoning: z
     .string()
-    .describe("Think step by step through the problem, considering the user's goal, the current state, what has and hasn't worked, and which tools or strategies are most likely to succeed next. Justify your approach"),
+    .describe(
+      "Think step by step through the problem, considering the user's goal, the current state, what has and hasn't worked, and which tools or strategies are most likely to succeed next. Justify your approach"
+    ),
   proposedActions: z
     .array(z.string())
     .max(5)
-    .describe("List 1-5 specific, high-level actions for the executor agent to perform next (must be an empty array if `taskComplete=true`. Each action should be clear, actionable, and grounded in your reasoning"),
+    .describe(
+      "List 1-5 specific, high-level actions for the executor agent to perform next (must be an empty array if `taskComplete=true`. Each action should be clear, actionable, and grounded in your reasoning"
+    ),
   taskComplete: z
     .boolean()
-    .describe("Set to true only if the user's request is fully satisfied and no further actions are needed"),
+    .describe(
+      "Set to true only if the user's request is fully satisfied and no further actions are needed"
+    ),
   finalAnswer: z
     .string()
-    .describe("If `taskComplete=true`, provide a complete, direct answer to the user's request (include any relevant data or results). Leave empty otherwise"),
+    .describe(
+      "If `taskComplete=true`, provide a complete, direct answer to the user's request (include any relevant data or results). Leave empty otherwise"
+    ),
 });
 
 type PlannerOutput = z.infer<typeof PlannerOutputSchema>;
 
-
 const ExecutionHistorySummarySchema = z.object({
-  summary: z
-    .string()
-    .describe("Summary of the execution history"),
+  summary: z.string().describe("Summary of the execution history"),
 });
 
 type ExecutionHistorySummary = z.infer<typeof ExecutionHistorySummarySchema>;
@@ -111,7 +126,6 @@ interface PlannerResult {
   output?: PlannerOutput;
   error?: string;
 }
-
 
 interface ExecutorResult {
   completed: boolean;
@@ -128,25 +142,25 @@ interface SingleTurnResult {
 export class TeachAgent {
   // Tools that trigger glow animation when executed
   private static readonly GLOW_ENABLED_TOOLS = new Set([
-    'click',
-    'type',
-    'clear',
-    'moondream_visual_click',
-    'moondream_visual_type',
-    'scroll',
-    'navigate',
-    'key',
-    'tab_open',
-    'tab_focus',
-    'tab_close',
-    'extract'
+    "click",
+    "type",
+    "clear",
+    "moondream_visual_click",
+    "moondream_visual_type",
+    "scroll",
+    "navigate",
+    "key",
+    "tab_open",
+    "tab_focus",
+    "tab_close",
+    "extract",
   ]);
 
   // Core dependencies
   private readonly executionContext: ExecutionContext;
   private readonly toolManager: ToolManager;
   private readonly glowService: GlowAnimationService;
-  private readonly mainPubsub: PubSubChannel;  // Main channel for teach-mode events
+  private readonly mainPubsub: PubSubChannel; // Main channel for teach-mode events
   private executorLlmWithTools: Runnable<
     BaseLanguageModelInput,
     AIMessageChunk
@@ -167,7 +181,7 @@ export class TeachAgent {
     this.executionContext = executionContext;
     this.toolManager = new ToolManager(executionContext);
     this.glowService = GlowAnimationService.getInstance();
-    this.mainPubsub = PubSub.getChannel('main');  // Get main channel for teach-mode events
+    this.mainPubsub = PubSub.getChannel("main"); // Get main channel for teach-mode events
     Logging.log("TeachAgent", "TeachAgent instance created", "info");
   }
 
@@ -187,22 +201,22 @@ export class TeachAgent {
 
   // Helper method to emit teach-mode events
   private _emitTeachModeEvent(
-    eventType: TeachModeEventPayload['eventType'],
+    eventType: TeachModeEventPayload["eventType"],
     data: any
   ): void {
     this.mainPubsub.publishTeachModeEvent({
       eventType,
       sessionId: this.executionContext.executionId,
-      data
+      data,
     });
   }
 
   // Helper method to emit thinking events with stable msgId
   private _emitThinking(msgId: string, content: string): void {
-    this._emitTeachModeEvent('execution_thinking', {
+    this._emitTeachModeEvent("execution_thinking", {
       msgId,
       content,
-      timestamp: Date.now()
+      timestamp: Date.now(),
     });
   }
 
@@ -229,8 +243,10 @@ export class TeachAgent {
 
     Logging.log(
       "TeachAgent",
-      `Initialization complete with ${this.toolManager.getAll().length} tools bound`,
-      "info",
+      `Initialization complete with ${
+        this.toolManager.getAll().length
+      } tools bound`,
+      "info"
     );
   }
 
@@ -277,7 +293,7 @@ export class TeachAgent {
     Logging.log(
       "TeachAgent",
       `Registered ${this.toolManager.getAll().length} tools`,
-      "info",
+      "info"
     );
   }
 
@@ -293,7 +309,11 @@ export class TeachAgent {
 
       const semanticWorkflow = workflow;
 
-      Logging.log("TeachAgent", `Starting execution with workflow: ${semanticWorkflow.metadata.goal}`, "info");
+      Logging.log(
+        "TeachAgent",
+        `Starting execution with workflow: ${semanticWorkflow.metadata.goal}`,
+        "info"
+      );
       await this._initialize();
 
       // Execute with dynamic planning using the workflow
@@ -308,7 +328,7 @@ export class TeachAgent {
       });
       this._logMetrics();
       this._cleanup();
-      
+
       // Ensure glow animation is stopped at the end of execution
       try {
         // Get all active glow tabs from the service
@@ -322,7 +342,6 @@ export class TeachAgent {
     }
   }
 
-
   private async _executeDynamic(workflow: SemanticWorkflow): Promise<void> {
     // Set current task in context using the workflow's goal
     this.executionContext.setCurrentTask(workflow.metadata.goal);
@@ -335,10 +354,10 @@ export class TeachAgent {
     let done = false;
 
     // Publish execution started event
-    this._emitTeachModeEvent('execution_started', {
-      workflowId: workflow.metadata.recordingId || '',
+    this._emitTeachModeEvent("execution_started", {
+      workflowId: workflow.metadata.recordingId || "",
       goal: workflow.metadata.goal,
-      totalSteps: workflow.steps.length
+      totalSteps: workflow.steps.length,
     });
 
     while (!done && this.iterations < MAX_PLANNER_ITERATIONS) {
@@ -348,7 +367,7 @@ export class TeachAgent {
       Logging.log(
         "TeachAgent",
         `Planning iteration ${this.iterations}/${MAX_PLANNER_ITERATIONS}`,
-        "info",
+        "info"
       );
 
       // Get reasoning and high-level actions
@@ -359,7 +378,7 @@ export class TeachAgent {
         Logging.log(
           "TeachAgent",
           `Planning failed: ${planResult.error}`,
-          "error",
+          "error"
         );
         continue;
       }
@@ -367,7 +386,7 @@ export class TeachAgent {
       const plan = planResult.output!;
 
       // Publish reasoning as teach-mode-event for UI display with unique msgId
-      const thinkingMsgId = PubSub.generateId('teach_thinking');
+      const thinkingMsgId = PubSub.generateId("teach_thinking");
       this._emitThinking(thinkingMsgId, plan.stepByStepReasoning);
 
       // Check if task is complete
@@ -379,13 +398,13 @@ export class TeachAgent {
 
         // Publish execution completed event
         this.mainPubsub.publishTeachModeEvent({
-          eventType: 'execution_completed',
+          eventType: "execution_completed",
           sessionId: this.executionContext.executionId,
           data: {
-            workflowId: workflow.metadata.recordingId || '',
+            workflowId: workflow.metadata.recordingId || "",
             success: true,
-            message: completionMessage
-          }
+            message: completionMessage,
+          },
         });
         break;
       }
@@ -395,7 +414,7 @@ export class TeachAgent {
         Logging.log(
           "NewAgent",
           "Planner provided no actions but task not complete",
-          "warning",
+          "warning"
         );
         continue;
       }
@@ -403,12 +422,15 @@ export class TeachAgent {
       Logging.log(
         "NewAgent",
         `Executing ${plan.proposedActions.length} actions from plan`,
-        "info",
+        "info"
       );
 
       // This will be handled in _runExecutor with fresh message manager
 
-      const executorResult = await this._runExecutor(plan.proposedActions, plan);
+      const executorResult = await this._runExecutor(
+        plan.proposedActions,
+        plan
+      );
 
       // No step tracking - workflow steps are guidance, not executable steps
 
@@ -416,16 +438,21 @@ export class TeachAgent {
       if (executorResult.requiresHumanInput) {
         // Human input requested - wait for response
         const humanResponse = await this._waitForHumanInput();
-        
-        if (humanResponse === 'abort') {
+
+        if (humanResponse === "abort") {
           // Human aborted the task
-          this.pubsub.publishMessage(PubSub.createMessage('Task aborted by human', 'assistant'));
-          throw new AbortError('Task aborted by human');
+          this.pubsub.publishMessage(
+            PubSub.createMessage("Task aborted by human", "assistant")
+          );
+          throw new AbortError("Task aborted by human");
         }
 
         // Human clicked "Done" - continue with next planning iteration
-        const humanDoneMsgId = PubSub.generateId('teach_thinking');
-        this._emitThinking(humanDoneMsgId, 'Human completed manual action. Re-planning...');
+        const humanDoneMsgId = PubSub.generateId("teach_thinking");
+        this._emitThinking(
+          humanDoneMsgId,
+          "Human completed manual action. Re-planning..."
+        );
         // Note: Human input response will be included in next iteration's planner context
 
         // Clear human input state
@@ -435,12 +462,12 @@ export class TeachAgent {
 
     // Check if we hit planning iteration limit
     if (!done && this.iterations >= MAX_PLANNER_ITERATIONS) {
-      this._emitTeachModeEvent('execution_failed', {
+      this._emitTeachModeEvent("execution_failed", {
         error: `Maximum planning iterations (${MAX_PLANNER_ITERATIONS}) reached`,
-        reason: 'iteration_limit'
+        reason: "iteration_limit",
       });
       throw new Error(
-        `Maximum planning iterations (${MAX_PLANNER_ITERATIONS}) reached`,
+        `Maximum planning iterations (${MAX_PLANNER_ITERATIONS}) reached`
       );
     }
   }
@@ -449,26 +476,33 @@ export class TeachAgent {
     includeScreenshot: boolean,
     simplified: boolean = true,
     screenshotSize: ScreenshotSizeKey = "large",
-    includeBrowserState: boolean = true,
+    includeBrowserState: boolean = true
   ): Promise<HumanMessage> {
     let browserStateString: string | null = null;
 
     if (includeBrowserState) {
-      browserStateString = await this.executionContext.browserContext.getBrowserStateString(
-        simplified,
-      );
+      browserStateString =
+        await this.executionContext.browserContext.getBrowserStateString(
+          simplified
+        );
     }
 
     if (includeScreenshot && this.executionContext.supportsVision()) {
       // Get current page and take screenshot
       const page = await this.executionContext.browserContext.getCurrentPage();
-      const screenshot = await page.takeScreenshot(screenshotSize, includeBrowserState);
+      const screenshot = await page.takeScreenshot(
+        screenshotSize,
+        includeBrowserState
+      );
 
       if (screenshot) {
         // Build content array based on what is included
         const content: any[] = [];
         if (includeBrowserState && browserStateString !== null) {
-          content.push({ type: "text", text: `<browser-state>${browserStateString}</browser-state>` });
+          content.push({
+            type: "text",
+            text: `<browser-state>${browserStateString}</browser-state>`,
+          });
         }
         content.push({ type: "image_url", image_url: { url: screenshot } });
 
@@ -483,7 +517,9 @@ export class TeachAgent {
 
     // If only browser state is requested or screenshot failed/unavailable
     if (includeBrowserState && browserStateString !== null) {
-      const message = new HumanMessage(`<browser-state>${browserStateString}</browser-state>`);
+      const message = new HumanMessage(
+        `<browser-state>${browserStateString}</browser-state>`
+      );
       message.additional_kwargs = { messageType: MessageType.BROWSER_STATE };
       return message;
     }
@@ -494,14 +530,17 @@ export class TeachAgent {
     return message;
   }
 
-  private async _runDynamicPlanner(workflow: SemanticWorkflow): Promise<PlannerResult> {
+  private async _runDynamicPlanner(
+    workflow: SemanticWorkflow
+  ): Promise<PlannerResult> {
     try {
       this.executionContext.incrementMetric("observations");
 
       // Get browser state message with screenshot
 
       const browserStateMessage = await this._getBrowserStateMessage(
-        /* includeScreenshot */ this.executionContext.supportsVision() && !this.executionContext.isLimitedContextMode(),
+        /* includeScreenshot */ this.executionContext.supportsVision() &&
+          !this.executionContext.isLimitedContextMode(),
         /* simplified */ true,
         /* screenshotSize */ "large",
         /* includeBrowserState */ true
@@ -509,9 +548,10 @@ export class TeachAgent {
 
       // Get execution metrics for analysis
       const metrics = this.executionContext.getExecutionMetrics();
-      const errorRate = metrics.toolCalls > 0 
-        ? ((metrics.errors / metrics.toolCalls) * 100).toFixed(1)
-        : "0";
+      const errorRate =
+        metrics.toolCalls > 0
+          ? ((metrics.errors / metrics.toolCalls) * 100).toFixed(1)
+          : "0";
       const elapsed = Date.now() - metrics.startTime;
 
       // Get accumulated execution history from all iterations
@@ -519,14 +559,27 @@ export class TeachAgent {
 
       // Get numbeer of tokens in full history
       // System prompt for planner
-      const systemPrompt = generatePlannerPromptWithUserTrajectory(this.toolDescriptions || "");
+      const systemPrompt = generatePlannerPromptWithUserTrajectory(
+        this.toolDescriptions || ""
+      );
 
-      const systemPromptTokens = TokenCounter.countMessage(new SystemMessage(systemPrompt));
-      const fullHistoryTokens = TokenCounter.countMessage(new HumanMessage(fullHistory));
-      Logging.log("TeachAgent", `Full execution history tokens: ${fullHistoryTokens}`, "info");
+      const systemPromptTokens = TokenCounter.countMessage(
+        new SystemMessage(systemPrompt)
+      );
+      const fullHistoryTokens = TokenCounter.countMessage(
+        new HumanMessage(fullHistory)
+      );
+      Logging.log(
+        "TeachAgent",
+        `Full execution history tokens: ${fullHistoryTokens}`,
+        "info"
+      );
 
       // If full history exceeds 70% of max tokens, summarize it
-      if (fullHistoryTokens + systemPromptTokens > this.executionContext.getMaxTokens() * 0.7) {
+      if (
+        fullHistoryTokens + systemPromptTokens >
+        this.executionContext.getMaxTokens() * 0.7
+      ) {
         // Summarize execution history
         const summary = await this.summarizeExecutionHistory(fullHistory);
         fullHistory = summary.summary;
@@ -540,7 +593,11 @@ export class TeachAgent {
         });
       }
 
-      Logging.log("TeachAgent", `Full execution history: ${fullHistory}`, "info");
+      Logging.log(
+        "TeachAgent",
+        `Full execution history: ${fullHistory}`,
+        "info"
+      );
 
       // Get LLM with structured output
       const llm = await getLLM({
@@ -552,11 +609,21 @@ export class TeachAgent {
       const userPrompt = `TASK: ${workflow.metadata.goal}
 
 EXECUTION METRICS:
-- Tool calls: ${metrics.toolCalls} (${metrics.errors} errors, ${errorRate}% failure rate)
+- Tool calls: ${metrics.toolCalls} (${
+        metrics.errors
+      } errors, ${errorRate}% failure rate)
 - Observations taken: ${metrics.observations}
 - Time elapsed: ${(elapsed / 1000).toFixed(1)} seconds
-${parseInt(errorRate) > 30 ? "⚠️ HIGH ERROR RATE - Current approach may be failing" : ""}
-${metrics.toolCalls > 10 && metrics.errors > 5 ? "⚠️ MANY ATTEMPTS - May be stuck in a loop" : ""}
+${
+  parseInt(errorRate) > 30
+    ? "⚠️ HIGH ERROR RATE - Current approach may be failing"
+    : ""
+}
+${
+  metrics.toolCalls > 10 && metrics.errors > 5
+    ? "⚠️ MANY ATTEMPTS - May be stuck in a loop"
+    : ""
+}
 
 YOUR PREVIOUS STEPS DONE SO FAR (what you thought would work):
 ${fullHistory}
@@ -564,13 +631,15 @@ ${fullHistory}
 
       // Build messages
       // we dont want beforeSnapshot and afterSnapshot from workflow
-      const userTrajectorySteps = workflow.steps.map(step => {
+      const userTrajectorySteps = workflow.steps.map((step) => {
         return {
           intent: step.intent,
           action: step.action,
         };
       });
-      const userTrajectory = `Contextual User Trajectory mentioned by user for reference: ${workflow.metadata.description} ${JSON.stringify(userTrajectorySteps)}`;
+      const userTrajectory = `Contextual User Trajectory mentioned by user for reference: ${
+        workflow.metadata.description
+      } ${JSON.stringify(userTrajectorySteps)}`;
       const messages = [
         new SystemMessage(systemPrompt),
         new HumanMessage(userTrajectory),
@@ -606,7 +675,7 @@ ${fullHistory}
         result.taskComplete
           ? `Planner: Task complete with final answer`
           : `Planner: ${result.proposedActions.length} actions planned`,
-        "info",
+        "info"
       );
 
       return {
@@ -617,7 +686,9 @@ ${fullHistory}
       this.executionContext.incrementMetric("errors");
       return {
         ok: false,
-        error: `Planning failed: ${error instanceof Error ? error.message : String(error)}`,
+        error: `Planning failed: ${
+          error instanceof Error ? error.message : String(error)
+        }`,
       };
     }
   }
@@ -641,7 +712,8 @@ ${fullHistory}
       if (isFirstPass) {
         // Add current browser state without screenshot
         const browserStateMessage = await this._getBrowserStateMessage(
-          /* includeScreenshot */ this.executionContext.supportsVision() && !this.executionContext.isLimitedContextMode(),
+          /* includeScreenshot */ this.executionContext.supportsVision() &&
+            !this.executionContext.isLimitedContextMode(),
           /* simplified */ true,
           /* screenshotSize */ "medium"
         );
@@ -649,10 +721,14 @@ ${fullHistory}
         executorMM.add(browserStateMessage);
 
         // Build execution context with planner output
-        const plannerOutputForExecutor = this._formatPlannerOutputForExecutor(plannerOutput);
+        const plannerOutputForExecutor =
+          this._formatPlannerOutputForExecutor(plannerOutput);
 
         const executionContext = this._buildExecutionContext();
-        executorMM.addSystemReminder(executionContext + '\n I will never output <browser-state> or <system-reminder> tags or their contents. These are for my internal reference only. I will provide what tools to be executed based on provided actions in sequence until I call "done" tool.');
+        executorMM.addSystemReminder(
+          executionContext +
+            '\n I will never output <browser-state> or <system-reminder> tags or their contents. These are for my internal reference only. I will provide what tools to be executed based on provided actions in sequence until I call "done" tool.'
+        );
 
         // Pass planner output to executor to provide context and corresponding actions to be executed
         executorMM.addHuman(
@@ -661,7 +737,7 @@ ${fullHistory}
         isFirstPass = false;
       } else {
         executorMM.addHuman(
-          "Please verify if all actions are completed and call 'done' tool if all actions are completed.",
+          "Please verify if all actions are completed and call 'done' tool if all actions are completed."
         );
       }
 
@@ -690,7 +766,7 @@ ${fullHistory}
           this.plannerExecutionHistory.push({
             plannerOutput,
             toolMessages: currentIterationToolMessages,
-            plannerIterations : this.iterations,
+            plannerIterations: this.iterations,
           });
 
           // Add all messages to message manager
@@ -709,7 +785,7 @@ ${fullHistory}
           this.plannerExecutionHistory.push({
             plannerOutput,
             toolMessages: currentIterationToolMessages,
-            plannerIterations : this.iterations,
+            plannerIterations: this.iterations,
           });
 
           // Add all messages to message manager
@@ -739,20 +815,22 @@ ${fullHistory}
     Logging.log(
       "TeachAgent",
       `Executor hit max iterations (${MAX_EXECUTOR_ITERATIONS})`,
-      "warning",
+      "warning"
     );
 
     // Store the tool messages from this iteration
     this.plannerExecutionHistory.push({
       plannerOutput,
       toolMessages: currentIterationToolMessages,
-      plannerIterations : this.iterations,
+      plannerIterations: this.iterations,
     });
 
     return { completed: false };
   }
 
-  private async _invokeLLMWithStreaming(messageManager?: MessageManager): Promise<AIMessage> {
+  private async _invokeLLMWithStreaming(
+    messageManager?: MessageManager
+  ): Promise<AIMessage> {
     const mm = messageManager || this.executorMessageManager;
     // Use the pre-bound LLM (created and bound once during initialization)
     if (!this.executorLlmWithTools) {
@@ -761,10 +839,10 @@ ${fullHistory}
 
     // Tags that should never be output to users
     const PROHIBITED_TAGS = [
-      '<browser-state>',
-      '<system-reminder>',
-      '</browser-state>',
-      '</system-reminder>'
+      "<browser-state>",
+      "<system-reminder>",
+      "</browser-state>",
+      "</system-reminder>",
     ];
 
     const message_history = mm.getMessages();
@@ -788,26 +866,29 @@ ${fullHistory}
 
         // Check for prohibited tags if not already detected
         if (!hasProhibitedContent) {
-          const detectedTag = PROHIBITED_TAGS.find(tag => accumulatedText.includes(tag));
+          const detectedTag = PROHIBITED_TAGS.find((tag) =>
+            accumulatedText.includes(tag)
+          );
           if (detectedTag) {
             hasProhibitedContent = true;
-            
+
             // If we were streaming, replace with "Processing..."
             if (currentMsgId) {
               this._emitThinking(currentMsgId, "Processing...");
             }
-            
+
             // Queue warning for agent's next iteration
             mm.queueSystemReminder(
               "I will never output <browser-state> or <system-reminder> tags or their contents. These are for my internal reference only. If I have completed all actions, I will complete the task and call 'done' tool."
             );
-            
+
             // Log for debugging
-            Logging.log("TeachAgent", 
-              "LLM output contained prohibited tags, streaming stopped", 
+            Logging.log(
+              "TeachAgent",
+              "LLM output contained prohibited tags, streaming stopped",
               "warning"
             );
-            
+
             // Increment error metric
             this.executionContext.incrementMetric("errors");
           }
@@ -828,7 +909,7 @@ ${fullHistory}
           }
         }
       }
-      
+
       // Always accumulate chunks for final AIMessage (even with prohibited content)
       accumulatedChunk = !accumulatedChunk
         ? chunk
@@ -836,7 +917,12 @@ ${fullHistory}
     }
 
     // Only finish thinking if we started, have clean content, and have a message ID
-    if (hasStartedThinking && !hasProhibitedContent && accumulatedText.trim() && currentMsgId) {
+    if (
+      hasStartedThinking &&
+      !hasProhibitedContent &&
+      accumulatedText.trim() &&
+      currentMsgId
+    ) {
       // Final emit with complete message
       this._emitThinking(currentMsgId, accumulatedText);
     }
@@ -866,7 +952,10 @@ ${fullHistory}
 
       const { name: toolName, args, id: toolCallId } = toolCall;
 
-      this._emitDebug(`Calling tool ${toolName} with args`, JSON.stringify(args));
+      this._emitDebug(
+        `Calling tool ${toolName} with args`,
+        JSON.stringify(args)
+      );
 
       // Start glow animation for visual tools
       await this._maybeStartGlowAnimation(toolName);
@@ -888,14 +977,19 @@ ${fullHistory}
           // Execute tool (wrap for evals2 metrics if enabled)
           let toolFunc = tool.func;
           if (ENABLE_EVALS2) {
-            const wrapped = wrapToolForMetrics(tool, this.executionContext, toolCallId);
+            const wrapped = wrapToolForMetrics(
+              tool,
+              this.executionContext,
+              toolCallId
+            );
             toolFunc = wrapped.func;
           }
           toolResult = await toolFunc(args);
-
         } catch (error) {
           // Even on execution error, we must add a tool result
-          const errorMsg = `Tool execution failed: ${error instanceof Error ? error.message : String(error)}`;
+          const errorMsg = `Tool execution failed: ${
+            error instanceof Error ? error.message : String(error)
+          }`;
           toolResult = JSON.stringify({
             ok: false,
             error: errorMsg,
@@ -907,7 +1001,7 @@ ${fullHistory}
           Logging.log(
             "TeachAgent",
             `Tool ${toolName} execution failed: ${error}`,
-            "error",
+            "error"
           );
 
           this._emitDebug(`Error executing ${toolName}`, errorMsg);
@@ -943,28 +1037,31 @@ ${fullHistory}
     return result;
   }
 
-
   // Emit debug information in development mode
-  private _emitDebug(action: string, details?: any, maxLength: number = 200): void {
+  private _emitDebug(
+    action: string,
+    details?: any,
+    maxLength: number = 200
+  ): void {
     if (!isDevelopmentMode()) return;
 
     let message = `[TeachAgent] ${action}`;
     if (details !== undefined && details !== null) {
       let detailString: string;
-      if (typeof details === 'object') {
+      if (typeof details === "object") {
         detailString = JSON.stringify(details, null, 2);
       } else {
         detailString = String(details);
       }
 
       if (detailString.length > maxLength) {
-        detailString = detailString.substring(0, maxLength) + '...';
+        detailString = detailString.substring(0, maxLength) + "...";
       }
       message = `${message}: ${detailString}`;
     }
 
     // Use teach-mode event for dev debug
-    const debugMsgId = PubSub.generateId('teach_debug');
+    const debugMsgId = PubSub.generateId("teach_debug");
     this._emitThinking(debugMsgId, `[DEV MODE] ${message}`);
 
     // Also log to console for development
@@ -981,8 +1078,8 @@ ${fullHistory}
     Logging.log("TeachAgent", `Execution error: ${errorMessage}`, "error");
 
     // Publish execution failed event
-    this._emitTeachModeEvent('execution_failed', {
-      error: errorMessage
+    this._emitTeachModeEvent("execution_failed", {
+      error: errorMessage,
     });
   }
 
@@ -1008,7 +1105,7 @@ ${fullHistory}
       `Execution complete: ${this.iterations} iterations, ${metrics.toolCalls} tool calls, ` +
         `${metrics.observations} observations, ${metrics.errors} errors, ` +
         `${successRate}% success rate, ${duration}ms duration`,
-      "info",
+      "info"
     );
 
     // Log tool frequency if any tools were called
@@ -1016,7 +1113,7 @@ ${fullHistory}
       Logging.log(
         "TeachAgent",
         `Tool frequency: ${JSON.stringify(toolFrequency)}`,
-        "info",
+        "info"
       );
     }
 
@@ -1048,9 +1145,10 @@ ${fullHistory}
     }
 
     try {
-      const currentPage = await this.executionContext.browserContext.getCurrentPage();
+      const currentPage =
+        await this.executionContext.browserContext.getCurrentPage();
       const tabId = currentPage.tabId;
-      
+
       if (tabId && !this.glowService.isGlowActive(tabId)) {
         await this.glowService.startGlow(tabId);
         return true;
@@ -1067,54 +1165,57 @@ ${fullHistory}
    * Wait for human input with timeout
    * @returns 'done' if human clicked Done, 'abort' if clicked Skip/Abort, 'timeout' if timed out
    */
-  private async _waitForHumanInput(): Promise<'done' | 'abort' | 'timeout'> {
+  private async _waitForHumanInput(): Promise<"done" | "abort" | "timeout"> {
     const startTime = Date.now();
     const requestId = this.executionContext.getHumanInputRequestId();
-    
+
     if (!requestId) {
-      console.error('No human input request ID found');
-      return 'abort';
+      console.error("No human input request ID found");
+      return "abort";
     }
-    
+
     // Subscribe to human input responses
     const subscription = this.pubsub.subscribe((event: PubSubEvent) => {
-      if (event.type === 'human-input-response') {
+      if (event.type === "human-input-response") {
         const response = event.payload as HumanInputResponse;
         if (response.requestId === requestId) {
           this.executionContext.setHumanInputResponse(response);
         }
       }
     });
-    
+
     try {
       // Poll for response or timeout
       while (!this.executionContext.shouldAbort()) {
         // Check if response received
         const response = this.executionContext.getHumanInputResponse();
         if (response) {
-          return response.action;  // 'done' or 'abort'
+          return response.action; // 'done' or 'abort'
         }
-        
+
         // Check timeout
         if (Date.now() - startTime > HUMAN_INPUT_TIMEOUT) {
-          const timeoutMsgId = PubSub.generateId('teach_thinking');
-          this._emitThinking(timeoutMsgId, 'Human input timed out after 10 minutes');
-          return 'timeout';
+          const timeoutMsgId = PubSub.generateId("teach_thinking");
+          this._emitThinking(
+            timeoutMsgId,
+            "Human input timed out after 10 minutes"
+          );
+          return "timeout";
         }
-        
+
         // Wait before checking again
-        await new Promise(resolve => setTimeout(resolve, HUMAN_INPUT_CHECK_INTERVAL));
+        await new Promise((resolve) =>
+          setTimeout(resolve, HUMAN_INPUT_CHECK_INTERVAL)
+        );
       }
-      
+
       // Aborted externally
-      return 'abort';
-      
+      return "abort";
     } finally {
       // Clean up subscription
       subscription.unsubscribe();
     }
   }
-
 
   /**
    * Build execution history for planner context
@@ -1124,54 +1225,64 @@ ${fullHistory}
       return "No execution history yet";
     }
 
-    return this.plannerExecutionHistory.map((entry, index) => {
-      let plannerSection = "";
+    return this.plannerExecutionHistory
+      .map((entry, index) => {
+        let plannerSection = "";
 
-      if ('summary' in entry.plannerOutput) {
-        // Type is of ExecutionHistorySummary
-        const summary = entry.plannerOutput as ExecutionHistorySummary;
-        const iterationNumber = entry.plannerIterations;
+        if ("summary" in entry.plannerOutput) {
+          // Type is of ExecutionHistorySummary
+          const summary = entry.plannerOutput as ExecutionHistorySummary;
+          const iterationNumber = entry.plannerIterations;
 
-        return `=== ITERATIONS 1-${iterationNumber} SUMMARY ===\n${summary.summary}`;
-      }
+          return `=== ITERATIONS 1-${iterationNumber} SUMMARY ===\n${summary.summary}`;
+        }
 
-      // Dynamic planner output only (predefined planner removed)
-      const plan = entry.plannerOutput as PlannerOutput;
-      plannerSection = `PLANNER OUTPUT:
+        // Dynamic planner output only (predefined planner removed)
+        const plan = entry.plannerOutput as PlannerOutput;
+        plannerSection = `PLANNER OUTPUT:
 - Task: ${plan.userTask}
 - Current State: ${plan.currentState}
 - Execution History: ${plan.executionHistory}
 - Challenges Identified: ${plan.challengesIdentified}
 - Reasoning: ${plan.stepByStepReasoning}
-- Actions Planned: ${plan.proposedActions.join(', ')}`;
+- Actions Planned: ${plan.proposedActions.join(", ")}`;
 
-      const toolSection = entry.toolMessages.length > 0
-        ? `TOOL EXECUTIONS:\n${entry.toolMessages.join('\n')}`
-        : "No tool executions";
+        const toolSection =
+          entry.toolMessages.length > 0
+            ? `TOOL EXECUTIONS:\n${entry.toolMessages.join("\n")}`
+            : "No tool executions";
 
-      const iterationNumber = entry.plannerIterations;
+        const iterationNumber = entry.plannerIterations;
 
-      return `=== ITERATION ${iterationNumber} ===\n${plannerSection}\n\n${toolSection}`;
-    }).join('\n\n');
+        return `=== ITERATION ${iterationNumber} ===\n${plannerSection}\n\n${toolSection}`;
+      })
+      .join("\n\n");
   }
 
-  private async summarizeExecutionHistory(history: string): Promise<ExecutionHistorySummary> {
-
+  private async summarizeExecutionHistory(
+    history: string
+  ): Promise<ExecutionHistorySummary> {
     // Get LLM with structured output
     const llm = await getLLM({
       temperature: 0.2,
       maxTokens: 4096,
     });
-    const structuredLLM = llm.withStructuredOutput(ExecutionHistorySummarySchema);
+    const structuredLLM = llm.withStructuredOutput(
+      ExecutionHistorySummarySchema
+    );
     const systemPrompt = generateExecutionHistorySummaryPrompt();
     const userPrompt = `Execution History: ${history}`;
     const messages = [
       new SystemMessage(systemPrompt),
       new HumanMessage(userPrompt),
     ];
-    const result = await invokeWithRetry<ExecutionHistorySummary>(structuredLLM, messages, 3, { signal: this.executionContext.abortSignal });
+    const result = await invokeWithRetry<ExecutionHistorySummary>(
+      structuredLLM,
+      messages,
+      3,
+      { signal: this.executionContext.abortSignal }
+    );
     return result;
-
   }
 
   /**
@@ -1179,9 +1290,12 @@ ${fullHistory}
    */
   private _buildExecutionContext(
     plannerOutput: PlannerOutput | null = null,
-    actions: string[] | null = null,
+    actions: string[] | null = null
   ): string {
-    return this._buildDynamicExecutionContext(plannerOutput as PlannerOutput | null, actions);
+    return this._buildDynamicExecutionContext(
+      plannerOutput as PlannerOutput | null,
+      actions
+    );
   }
 
   /**
@@ -1189,9 +1303,11 @@ ${fullHistory}
    */
   private _buildPredefinedExecutionContext(
     plan: PlannerOutput | null = null,
-    actions: string[] | null = null,
+    actions: string[] | null = null
   ): string {
-    const supportsVision = this.executionContext.supportsVision() && !this.executionContext.isLimitedContextMode();
+    const supportsVision =
+      this.executionContext.supportsVision() &&
+      !this.executionContext.isLimitedContextMode();
 
     const analysisSection = supportsVision
       ? `<screenshot-analysis>
@@ -1233,7 +1349,7 @@ ${fullHistory}
   - Call 'done' when the current actions are completed
 </execution-guidelines>`;
 
-    let predefinedPlanContext = '';
+    let predefinedPlanContext = "";
     if (plan) {
       predefinedPlanContext = `<predefined-plan-context>
   <userTask>${plan.userTask}</userTask>
@@ -1243,10 +1359,10 @@ ${fullHistory}
   <reasoning>${plan.stepByStepReasoning}</reasoning>
 </predefined-plan-context> `;
     }
-    let actionsToExecute = '';
+    let actionsToExecute = "";
     if (actions) {
       actionsToExecute = `<actions-to-execute>
-${actions.map((action, i) => `    ${i + 1}. ${action}`).join('\n')}
+${actions.map((action, i) => `    ${i + 1}. ${action}`).join("\n")}
   </actions-to-execute>
 `;
     }
@@ -1270,7 +1386,7 @@ ${actionsToExecute}
    */
 
   private _formatPlannerOutputForExecutor(plan: PlannerOutput): string {
-    return `BrowserOS Agent Output:
+    return `Mitria Agent Output:
 - Task: ${plan.userTask}
 - Current State: ${plan.currentState}
 - Execution History: ${plan.executionHistory}
@@ -1278,14 +1394,16 @@ ${actionsToExecute}
 - Reasoning: ${plan.stepByStepReasoning}
 
 # Actions (to be performed by you)
-${plan.proposedActions.map((action, i) => `    ${i + 1}. ${action}`).join('\n')}
+${plan.proposedActions.map((action, i) => `    ${i + 1}. ${action}`).join("\n")}
 `;
   }
   private _buildDynamicExecutionContext(
     plan: PlannerOutput | null = null,
-    actions: string[] | null = null,
+    actions: string[] | null = null
   ): string {
-    const supportsVision = this.executionContext.supportsVision() && !this.executionContext.isLimitedContextMode();
+    const supportsVision =
+      this.executionContext.supportsVision() &&
+      !this.executionContext.isLimitedContextMode();
 
     const analysisSection = supportsVision
       ? `<screenshot-analysis>
@@ -1327,7 +1445,7 @@ ${plan.proposedActions.map((action, i) => `    ${i + 1}. ${action}`).join('\n')}
   - Call 'done' when all actions are completed
 </execution-guidelines>`;
 
-    let planningContext = '';
+    let planningContext = "";
     if (plan) {
       planningContext = `<planning-context>
   <userTask>${plan.userTask}</userTask>
@@ -1338,10 +1456,10 @@ ${plan.proposedActions.map((action, i) => `    ${i + 1}. ${action}`).join('\n')}
 </planning-context>
 `;
     }
-    let actionsToExecute = '';
+    let actionsToExecute = "";
     if (actions) {
       actionsToExecute = `<actions-to-execute>
-${actions.map((action, i) => `    ${i + 1}. ${action}`).join('\n')}
+${actions.map((action, i) => `    ${i + 1}. ${action}`).join("\n")}
 </actions-to-execute>
 `;
     }
@@ -1361,4 +1479,3 @@ ${actionsToExecute}
 </execution-instructions>`;
   }
 }
-

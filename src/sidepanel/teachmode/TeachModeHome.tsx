@@ -225,14 +225,15 @@ export function TeachModeHome() {
       </div>
 
       {/* Browser upgrade notice - Above bottom bar when shown */}
-      {showUpgradeNotice && (
+      {/* // TODO: Enable after next build */}
+      {/* {showUpgradeNotice && (
         <div className="px-6 pb-2 bg-background-alt">
           <BrowserUpgradeNotice
             currentVersion={browserVersion}
             onDismiss={handleDismissUpgradeNotice}
           />
         </div>
-      )}
+      )} */}
 
       {/* Bottom bar — match Chat/Agent input shell - ALWAYS PRESENT */}
       <div className="relative bg-[hsl(var(--header))] border-t border-border/50 px-3 py-3 pb-4 flex-shrink-0 overflow-hidden z-20">

@@ -106,10 +106,31 @@ export function createDefaultMitriaProvider(): MitriaProvider {
   };
 }
 
+export function createGeminiProvider(): MitriaProvider {
+  const timestamp = new Date().toISOString();
+  return {
+    id: "gemini",
+    name: "Gemini",
+    type: "google_gemini",
+    isDefault: false,
+    isBuiltIn: true,
+    modelId: "gemini-2.5-flash",
+    capabilities: {
+      supportsImages: true,
+    },
+    apiKey: process.env.GOOGLE_API_KEY || "mock-key",
+    createdAt: timestamp,
+    updatedAt: timestamp,
+  };
+}
+
 export function createDefaultProvidersConfig(): MitriaProvidersConfig {
   const provider = createDefaultMitriaProvider();
+
+  const geminiProvider = createGeminiProvider();
+
   return {
     defaultProviderId: provider.id,
-    providers: [provider],
+    providers: [provider, geminiProvider],
   };
 }

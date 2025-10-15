@@ -19,7 +19,7 @@ export function LLMProvidersSection({
     <section className="bg-card rounded-lg px-6 py-5 mb-8 border border-border shadow-sm">
       <div className="flex items-start gap-4 mb-6">
         {/* Mitria Logo */}
-        <div className="w-12 h-12 rounded-full bg-brand flex items-center justify-center flex-shrink-0 overflow-hidden shadow-md">
+        <div className="w-12 h-12 rounded-full bg-brand dark:bg-background dark:border-2 flex items-center justify-center flex-shrink-0 overflow-hidden shadow-md">
           <img
             src="/assets/mitria.svg"
             alt="BrowserOS"

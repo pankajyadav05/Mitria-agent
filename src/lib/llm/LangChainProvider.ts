@@ -140,7 +140,7 @@ export class LangChainProvider {
     } else {
       // Otherwise determine based on provider type and model
       switch (provider.type) {
-        case "browseros":
+        case "mitria":
           // BrowserOS/Nxtscape uses gemini 2.5 flash by default
           maxTokens = 1_000_000;
           break;
@@ -235,7 +235,7 @@ export class LangChainProvider {
     intelligence: string = "high"
   ): string {
     switch (type) {
-      case "browseros":
+      case "mitria":
         if (this.modelConfigCache) {
           if (intelligence === "low") {
             return this.modelConfigCache.config.fast;

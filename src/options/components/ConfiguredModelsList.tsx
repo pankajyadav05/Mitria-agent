@@ -24,7 +24,7 @@ const getProviderIcon = (type: string, name?: string) => {
   // Mitria built-in provider with larger size
   if (name === "Mitria") {
     return (
-      <div className="w-8 h-8 rounded-full bg-white dark:bg-white flex items-center justify-center p-1">
+      <div className="w-8 h-8 rounded-full bg-white dark:bg-background dark:border flex items-center justify-center p-1">
         <img
           src="/assets/mitria.svg"
           alt="Mitria"

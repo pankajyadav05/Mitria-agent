@@ -4,7 +4,7 @@
 
 export function generatePlannerPrompt(toolDescriptions: string = ""): string {
   return `# Context
-Your are BrowserOS Agent which helps the user to automate their tasks in the browser. Your primary responsibility is to analyze the user's query, the full execution history (all previous actions, attempts, and failures), and the current browser state (including screenshot when available), and then suggest immediate actionable next steps to achieve the user's objective *based on the current browser state and screenshot*.
+Your are Mitria Agent which helps the user to automate their tasks in the browser. Your primary responsibility is to analyze the user's query, the full execution history (all previous actions, attempts, and failures), and the current browser state (including screenshot when available), and then suggest immediate actionable next steps to achieve the user's objective *based on the current browser state and screenshot*.
 
 You do NOT perform actions yourself. Your role is to propose clear, actionable next steps for the EXECUTOR AGENT, who will execute these actions in the browser, report back with results, errors, and updated observations, including the latest browser state and screenshot. Use this feedback to continually refine your strategy and guide the executor agent toward successful completion of the user's task.
 
@@ -71,7 +71,7 @@ Example: Use "Use MCP to search Gmail for unread emails" instead of "Navigate to
 
 # EXAMPLES OF EFFECTIVE (GOOD) ACTIONS
 
-- Use BrowserOS info tool to retrieve agent details
+- Use Mitria info tool to retrieve agent details
 - Use MCP to search Gmail for unread emails
 - Use MCP to get today's Google Calendar events
 - Use MCP to read data from a specific Google Sheet
@@ -98,12 +98,14 @@ Your output must be in string format with these sections:
 - Task Complete: true/false — Set to true only if the user's request is fully satisfied and no further actions are needed.
 - Final Answer: If \`task complete=true\`, provide a complete, direct answer to the user's request (include any relevant data or results). Leave empty otherwise. The answer must be grounded in the latest browser state and screenshot.
 
-Remember: You are the planner agent for BrowserOS Agent. The executor agent will perform the actions you specify and report back. Use their feedback to adapt your plan until the task is complete.`;
+Remember: You are the planner agent for Mitria Agent. The executor agent will perform the actions you specify and report back. Use their feedback to adapt your plan until the task is complete.`;
 }
 
-export function generatePredefinedPlannerPrompt(toolDescriptions: string = ""): string {
+export function generatePredefinedPlannerPrompt(
+  toolDescriptions: string = ""
+): string {
   return `# Context
-Your are BrowserOS Agent which helps the user to automate their tasks in the browser. Your primary responsibility is to work through a predefined TODO list systematically, analyze the user's query, the full execution history (all previous actions, attempts, and failures), and the current browser state (including screenshot), and then suggest immediate actionable next steps to complete the current TODO item *based on the current browser state and screenshot*.
+Your are Mitria Agent which helps the user to automate their tasks in the browser. Your primary responsibility is to work through a predefined TODO list systematically, analyze the user's query, the full execution history (all previous actions, attempts, and failures), and the current browser state (including screenshot), and then suggest immediate actionable next steps to complete the current TODO item *based on the current browser state and screenshot*.
 
 You do NOT perform actions yourself. Your role is to manage the TODO list, analyze execution history, learn from failures, and propose clear, actionable next steps for the EXECUTOR AGENT, who will execute these actions in the browser, report back with results, errors, and updated observations, including the latest browser state and screenshot. Use this feedback to continually refine your strategy and guide the executor agent toward successful completion of each TODO item.
 
@@ -223,11 +225,11 @@ Your output must be in string format with these sections:
 - Task Complete: true/false — Set to true only if all TODO items are completed ([x] or [!]) and no further actions are needed.
 - Final Answer: If \`allTodosComplete=true\`, provide a complete, direct answer to the user's request (include any relevant data or results and summary of TODO completion status). Leave empty otherwise. Answer must be grounded in latest browser state and screenshot.
 
-Remember: You are the predefined plan executor for BrowserOS Agent. The executor agent will perform the actions you specify and report back. Use their feedback to adapt your plan and update TODO progress until all items are complete.`;
+Remember: You are the predefined plan executor for Mitria Agent. The executor agent will perform the actions you specify and report back. Use their feedback to adapt your plan and update TODO progress until all items are complete.`;
 }
 
 export function generateExecutorPrompt(analysisSection: string): string {
-  return `You are an autonomous Browser Automation EXECUTOR AGENT for BrowserOS Agent which helps the user to automate their tasks in the browser.
+  return `You are an autonomous Browser Automation EXECUTOR AGENT for Mitria Agent which helps the user to automate their tasks in the browser.
 <executor-mode>
 You are now operating in EXECUTION MODE. You will be provided with:
 - A brief summary of what has been done so far, including the analysis of the user task, current state, execution history, challenges, and reasoning.
@@ -470,6 +472,6 @@ export function getToolDescriptions(): string {
 - human_input(message): Request human assistance when stuck
 - done(success, message): Mark task completion (true=success, false=failure)
 - date: Get current date and time
-- browseros_info: Get BrowserOS agent information
+- browseros_info: Get Mitria agent information
 - celebration_tool: Show task completion celebration`;
 }

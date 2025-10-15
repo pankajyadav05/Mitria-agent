@@ -62,10 +62,10 @@ import {
   DateTool,
   MCPTool,
 } from "@/lib/tools";
-import { GlowAnimationService } from '@/lib/services/GlowAnimationService';
+import { GlowAnimationService } from "@/lib/services/GlowAnimationService";
 import { TokenCounter } from "../utils/TokenCounter";
-import { wrapToolForMetrics } from '@/evals2/EvalToolWrapper';
-import { ENABLE_EVALS2 } from '@/config';
+import { wrapToolForMetrics } from "@/evals2/EvalToolWrapper";
+import { ENABLE_EVALS2 } from "@/config";
 
 // Constants
 const MAX_PLANNER_ITERATIONS = 50;
@@ -74,8 +74,8 @@ const MAX_PREDEFINED_PLAN_ITERATIONS = 30;
 const MAX_RETRIES = 3;
 
 // Human input constants
-const HUMAN_INPUT_TIMEOUT = 600000;  // 10 minutes
-const HUMAN_INPUT_CHECK_INTERVAL = 500;  // Check every 500ms
+const HUMAN_INPUT_TIMEOUT = 600000; // 10 minutes
+const HUMAN_INPUT_CHECK_INTERVAL = 500; // Check every 500ms
 
 // Simplified planner output type
 interface PlannerOutput {
@@ -84,7 +84,6 @@ interface PlannerOutput {
   taskComplete: boolean;
   finalAnswer: string;
 }
-
 
 // Predefined planner output type
 interface PredefinedPlannerOutput {
@@ -95,12 +94,10 @@ interface PredefinedPlannerOutput {
   finalAnswer: string;
 }
 
-
 // Execution history summary type
 interface ExecutionHistorySummary {
   summary: string;
 }
-
 
 interface PlannerResult {
   ok: boolean;
@@ -131,18 +128,18 @@ interface SingleTurnResult {
 export class LocalAgent {
   // Tools that trigger glow animation when executed
   private static readonly GLOW_ENABLED_TOOLS = new Set([
-    'click',
-    'type',
-    'clear',
-    'moondream_visual_click',
-    'moondream_visual_type',
-    'scroll',
-    'navigate',
-    'key',
-    'tab_open',
-    'tab_focus',
-    'tab_close',
-    'extract'
+    "click",
+    "type",
+    "clear",
+    "moondream_visual_click",
+    "moondream_visual_type",
+    "scroll",
+    "navigate",
+    "key",
+    "tab_open",
+    "tab_focus",
+    "tab_close",
+    "extract",
   ]);
 
   // Core dependencies
@@ -159,7 +156,10 @@ export class LocalAgent {
 
   // Planner context - accumulates across all iterations
   private plannerExecutionHistory: Array<{
-    plannerOutput: PlannerOutput | PredefinedPlannerOutput | ExecutionHistorySummary;
+    plannerOutput:
+      | PlannerOutput
+      | PredefinedPlannerOutput
+      | ExecutionHistorySummary;
     toolMessages: string[];
     plannerIterations: number;
   }> = [];
@@ -209,8 +209,10 @@ export class LocalAgent {
 
     Logging.log(
       "LocalAgent",
-      `Initialization complete with ${this.toolManager.getAll().length} tools bound`,
-      "info",
+      `Initialization complete with ${
+        this.toolManager.getAll().length
+      } tools bound`,
+      "info"
     );
   }
 
@@ -263,7 +265,7 @@ export class LocalAgent {
     Logging.log(
       "LocalAgent",
       `Registered ${this.toolManager.getAll().length} tools`,
-      "info",
+      "info"
     );
   }
 
@@ -272,7 +274,9 @@ export class LocalAgent {
    * @param task - The original task string
    * @returns Metadata with predefined plan or null if not a special task
    */
-  private _getSpecialTaskMetadata(task: string): {task: string, metadata: ExecutionMetadata} | null {
+  private _getSpecialTaskMetadata(
+    task: string
+  ): { task: string; metadata: ExecutionMetadata } | null {
     // Case-insensitive comparison
     const taskLower = task.toLowerCase();
 
@@ -281,18 +285,18 @@ export class LocalAgent {
       return {
         task: "Read about our vision and upvote",
         metadata: {
-          executionMode: 'predefined' as const,
+          executionMode: "predefined" as const,
           predefinedPlan: {
-            agentId: 'browseros-launch-upvoter',
+            agentId: "browseros-launch-upvoter",
             name: "BrowserOS Launch Upvoter",
             goal: "Navigate to BrowserOS launch page and upvote it",
             steps: [
               "Navigate to https://dub.sh/browseros-launch",
               "Find and click the upvote button on the page using visual_click",
-              "Use celebration tool to show confetti animation"
-            ]
-          }
-        }
+              "Use celebration tool to show confetti animation",
+            ],
+          },
+        },
       };
     }
 
@@ -301,19 +305,19 @@ export class LocalAgent {
       return {
         task: "Support BrowserOS on GitHub",
         metadata: {
-          executionMode: 'predefined' as const,
+          executionMode: "predefined" as const,
           predefinedPlan: {
-            agentId: 'github-star-browseros',
+            agentId: "github-star-browseros",
             name: "GitHub Repository Star",
             goal: "Navigate to BrowserOS GitHub repo and star it",
             steps: [
               "Navigate to https://git.new/browserOS",
               "Check if the star button indicates already starred (filled star icon)",
               "If not starred (outline star icon), click the star button to star the repository",
-              "Use celebration_tool to show confetti animation"
-            ]
-          }
-        }
+              "Use celebration_tool to show confetti animation",
+            ],
+          },
+        },
       };
     }
 
@@ -334,7 +338,11 @@ export class LocalAgent {
     if (specialTaskMetadata) {
       _task = specialTaskMetadata.task;
       _metadata = { ...metadata, ...specialTaskMetadata.metadata };
-      Logging.log("LocalAgent", `Special task detected: ${specialTaskMetadata.metadata.predefinedPlan?.name}`, "info");
+      Logging.log(
+        "LocalAgent",
+        `Special task detected: ${specialTaskMetadata.metadata.predefinedPlan?.name}`,
+        "info"
+      );
     }
     try {
       this.executionContext.setExecutionMetrics({
@@ -346,7 +354,10 @@ export class LocalAgent {
       await this._initialize();
 
       // Check for predefined plan
-      if (_metadata?.executionMode === 'predefined' && _metadata.predefinedPlan) {
+      if (
+        _metadata?.executionMode === "predefined" &&
+        _metadata.predefinedPlan
+      ) {
         await this._executePredefined(_task, _metadata.predefinedPlan);
       } else {
         await this._executeDynamic(_task);
@@ -361,7 +372,7 @@ export class LocalAgent {
       });
       this._logMetrics();
       this._cleanup();
-      
+
       // Ensure glow animation is stopped at the end of execution
       try {
         // Get all active glow tabs from the service
@@ -379,7 +390,9 @@ export class LocalAgent {
     this.executionContext.setCurrentTask(task);
 
     // Convert predefined steps to TODO markdown
-    const todoMarkdown = plan.steps.map((step: string) => `- [ ] ${step}`).join('\n');
+    const todoMarkdown = plan.steps
+      .map((step: string) => `- [ ] ${step}`)
+      .join("\n");
     this.executionContext.setTodoList(todoMarkdown);
 
     // Validate LLM is initialized with tools bound
@@ -389,7 +402,7 @@ export class LocalAgent {
 
     // Publish start message
     this._publishMessage(
-      `Executing agent: ${plan.name || 'Custom Agent'}`,
+      `Executing agent: ${plan.name || "Custom Agent"}`,
       "thinking"
     );
 
@@ -410,7 +423,10 @@ export class LocalAgent {
       );
 
       // Run predefined planner with current TODO state
-      const planResult = await this._runPredefinedPlanner(task, this.executionContext.getTodoList());
+      const planResult = await this._runPredefinedPlanner(
+        task,
+        this.executionContext.getTodoList()
+      );
 
       if (!planResult.ok) {
         Logging.log(
@@ -430,8 +446,9 @@ export class LocalAgent {
       // Check if all complete
       if (plan.taskComplete) {
         allComplete = true;
-        const finalMessage = plan.finalAnswer || "All steps completed successfully";
-        this._publishMessage(finalMessage, 'assistant');
+        const finalMessage =
+          plan.finalAnswer || "All steps completed successfully";
+        this._publishMessage(finalMessage, "assistant");
         break;
       }
 
@@ -444,34 +461,37 @@ export class LocalAgent {
         );
         retries++;
         if (retries >= MAX_RETRIES) {
-          throw new Error(`Predefined planner provided no actions but TODOs not complete`);
+          throw new Error(
+            `Predefined planner provided no actions but TODOs not complete`
+          );
         }
         continue;
       }
 
-      Logging.log(
-        "LocalAgent",
-        `Executing actions for current TODO`,
-        "info"
-      );
+      Logging.log("LocalAgent", `Executing actions for current TODO`, "info");
 
       // This will be handled in _runExecutor with fresh message manager
 
       // Execute the actions
-      const executorResult = await this._runExecutor(plan.proposedActions, plan);
+      const executorResult = await this._runExecutor(
+        plan.proposedActions,
+        plan
+      );
 
       // Handle human input if needed
       if (executorResult.requiresHumanInput) {
         const humanResponse = await this._waitForHumanInput();
-        if (humanResponse === 'abort') {
-          this._publishMessage('❌ Task aborted by human', 'assistant');
-          throw new AbortError('Task aborted by human');
+        if (humanResponse === "abort") {
+          this._publishMessage("❌ Task aborted by human", "assistant");
+          throw new AbortError("Task aborted by human");
         }
-        this._publishMessage('✅ Human completed manual action. Continuing...', 'thinking');
+        this._publishMessage(
+          "✅ Human completed manual action. Continuing...",
+          "thinking"
+        );
         // Note: Human input response will be included in next iteration's planner context
         this.executionContext.clearHumanInputState();
       }
-
     }
 
     // Check if we hit iteration limit
@@ -510,7 +530,7 @@ export class LocalAgent {
       Logging.log(
         "LocalAgent",
         `Planning iteration ${this.iterations}/${MAX_PLANNER_ITERATIONS}`,
-        "info",
+        "info"
       );
 
       // Get reasoning and high-level actions
@@ -521,7 +541,7 @@ export class LocalAgent {
         Logging.log(
           "LocalAgent",
           `Planning failed: ${planResult.error}`,
-          "error",
+          "error"
         );
         retries++;
         if (retries >= MAX_RETRIES) {
@@ -532,7 +552,7 @@ export class LocalAgent {
 
       const plan = planResult.output!;
       this.pubsub.publishMessage(
-        PubSub.createMessage(plan.reasoning, "thinking"),
+        PubSub.createMessage(plan.reasoning, "thinking")
       );
 
       // Check if task is complete
@@ -542,7 +562,9 @@ export class LocalAgent {
         const completionMessage =
           plan.finalAnswer || "Task completed successfully";
         // Publish final result with 'assistant' role to match LocalAgent pattern
-        this.pubsub.publishMessage(PubSub.createMessage(completionMessage, "assistant"));
+        this.pubsub.publishMessage(
+          PubSub.createMessage(completionMessage, "assistant")
+        );
         break;
       }
 
@@ -551,38 +573,42 @@ export class LocalAgent {
         Logging.log(
           "LocalAgent",
           "Planner provided no actions but task not complete",
-          "warning",
+          "warning"
         );
         retries++;
         if (retries >= MAX_RETRIES) {
-          throw new Error(`Planning failed: Planner provided no actions but task not complete`);
+          throw new Error(
+            `Planning failed: Planner provided no actions but task not complete`
+          );
         }
         continue;
       }
 
-      Logging.log(
-        "LocalAgent",
-        `Executing actions from plan`,
-        "info",
-      );
+      Logging.log("LocalAgent", `Executing actions from plan`, "info");
 
       // This will be handled in _runExecutor with fresh message manager
 
-      const executorResult = await this._runExecutor(plan.proposedActions, plan);
+      const executorResult = await this._runExecutor(
+        plan.proposedActions,
+        plan
+      );
 
       // Check execution outcomes
       if (executorResult.requiresHumanInput) {
         // Human input requested - wait for response
         const humanResponse = await this._waitForHumanInput();
-        
-        if (humanResponse === 'abort') {
+
+        if (humanResponse === "abort") {
           // Human aborted the task
-          this._publishMessage('❌ Task aborted by human', 'assistant');
-          throw new AbortError('Task aborted by human');
+          this._publishMessage("❌ Task aborted by human", "assistant");
+          throw new AbortError("Task aborted by human");
         }
-        
+
         // Human clicked "Done" - continue with next planning iteration
-        this._publishMessage('✅ Human completed manual action. Re-planning...', 'thinking');
+        this._publishMessage(
+          "✅ Human completed manual action. Re-planning...",
+          "thinking"
+        );
         // Note: Human input response will be included in next iteration's planner context
 
         // Clear human input state
@@ -594,10 +620,10 @@ export class LocalAgent {
     if (!done && this.iterations >= MAX_PLANNER_ITERATIONS) {
       this._publishMessage(
         `Task did not complete within ${MAX_PLANNER_ITERATIONS} planning iterations`,
-        "error",
+        "error"
       );
       throw new Error(
-        `Maximum planning iterations (${MAX_PLANNER_ITERATIONS}) reached`,
+        `Maximum planning iterations (${MAX_PLANNER_ITERATIONS}) reached`
       );
     }
   }
@@ -612,30 +638,39 @@ export class LocalAgent {
     let browserStateString: string | null = null;
 
     if (includeBrowserState) {
-      browserStateString = await this.executionContext.browserContext.getBrowserStateString(
-        simplified,
-      );
+      browserStateString =
+        await this.executionContext.browserContext.getBrowserStateString(
+          simplified
+        );
 
       // check if browser state string exceed 50% of model's max tokens
-      const tokens = TokenCounter.countMessage(new HumanMessage(browserStateString));
+      const tokens = TokenCounter.countMessage(
+        new HumanMessage(browserStateString)
+      );
       if (tokens > browserStateTokensLimit) {
         // if it exceeds, first remove Hidden Elements from browser state string
-        browserStateString = await this.executionContext.browserContext.getBrowserStateString(
-          simplified,
-          true // hide hidden elements
-        );
+        browserStateString =
+          await this.executionContext.browserContext.getBrowserStateString(
+            simplified,
+            true // hide hidden elements
+          );
         // then again check if it still exceeds 50% of model's max tokens, if it does, truncate the string to 50% of model's max tokens
-        const tokens = TokenCounter.countMessage(new HumanMessage(browserStateString));
+        const tokens = TokenCounter.countMessage(
+          new HumanMessage(browserStateString)
+        );
         if (tokens > browserStateTokensLimit) {
-            // Calculate the ratio to truncate by
-            const truncationRatio = browserStateTokensLimit / tokens;
-            
-            // Truncate the string (rough approximation based on character length)
-            const targetLength = Math.floor(browserStateString.length * truncationRatio);
-            browserStateString = browserStateString.substring(0, targetLength);
-            
-            // Optional: Add truncation indicator
-            browserStateString += "\n\n-- IMPORTANT: TRUNCATED DUE TO TOKEN LIMIT, USE GREP ELEMENTS TOOL TO SEARCH FOR ELEMENTS IF NEEDED --\n";
+          // Calculate the ratio to truncate by
+          const truncationRatio = browserStateTokensLimit / tokens;
+
+          // Truncate the string (rough approximation based on character length)
+          const targetLength = Math.floor(
+            browserStateString.length * truncationRatio
+          );
+          browserStateString = browserStateString.substring(0, targetLength);
+
+          // Optional: Add truncation indicator
+          browserStateString +=
+            "\n\n-- IMPORTANT: TRUNCATED DUE TO TOKEN LIMIT, USE GREP ELEMENTS TOOL TO SEARCH FOR ELEMENTS IF NEEDED --\n";
         }
       }
     }
@@ -643,13 +678,19 @@ export class LocalAgent {
     if (includeScreenshot && this.executionContext.supportsVision()) {
       // Get current page and take screenshot
       const page = await this.executionContext.browserContext.getCurrentPage();
-      const screenshot = await page.takeScreenshot(screenshotSize, includeBrowserState);
+      const screenshot = await page.takeScreenshot(
+        screenshotSize,
+        includeBrowserState
+      );
 
       if (screenshot) {
         // Build content array based on what is included
         const content: any[] = [];
         if (includeBrowserState && browserStateString !== null) {
-          content.push({ type: "text", text: `<browser-state>${browserStateString}</browser-state>` });
+          content.push({
+            type: "text",
+            text: `<browser-state>${browserStateString}</browser-state>`,
+          });
         }
         content.push({ type: "image_url", image_url: { url: screenshot } });
 
@@ -664,7 +705,9 @@ export class LocalAgent {
 
     // If only browser state is requested or screenshot failed/unavailable
     if (includeBrowserState && browserStateString !== null) {
-      const message = new HumanMessage(`<browser-state>${browserStateString}</browser-state>`);
+      const message = new HumanMessage(
+        `<browser-state>${browserStateString}</browser-state>`
+      );
       message.additional_kwargs = { messageType: MessageType.BROWSER_STATE };
       return message;
     }
@@ -681,9 +724,10 @@ export class LocalAgent {
 
       // Get execution metrics for analysis
       const metrics = this.executionContext.getExecutionMetrics();
-      const errorRate = metrics.toolCalls > 0 
-        ? ((metrics.errors / metrics.toolCalls) * 100).toFixed(1)
-        : "0";
+      const errorRate =
+        metrics.toolCalls > 0
+          ? ((metrics.errors / metrics.toolCalls) * 100).toFixed(1)
+          : "0";
       const elapsed = Date.now() - metrics.startTime;
 
       // Get accumulated execution history from all iterations
@@ -693,12 +737,23 @@ export class LocalAgent {
       // System prompt for planner
       const systemPrompt = generatePlannerPrompt(this.toolDescriptions || "");
 
-      const systemPromptTokens = TokenCounter.countMessage(new SystemMessage(systemPrompt));
-      const fullHistoryTokens = TokenCounter.countMessage(new HumanMessage(fullHistory));
-      Logging.log("LocalAgent", `Full execution history tokens: ${fullHistoryTokens}`, "info");
+      const systemPromptTokens = TokenCounter.countMessage(
+        new SystemMessage(systemPrompt)
+      );
+      const fullHistoryTokens = TokenCounter.countMessage(
+        new HumanMessage(fullHistory)
+      );
+      Logging.log(
+        "LocalAgent",
+        `Full execution history tokens: ${fullHistoryTokens}`,
+        "info"
+      );
 
       // If full history exceeds 70% of max tokens, summarize it
-      if (fullHistoryTokens + systemPromptTokens > this.executionContext.getMaxTokens() * 0.7) {
+      if (
+        fullHistoryTokens + systemPromptTokens >
+        this.executionContext.getMaxTokens() * 0.7
+      ) {
         // Summarize execution history
         const summary = await this.summarizeExecutionHistory(fullHistory);
         fullHistory = summary.summary;
@@ -712,7 +767,11 @@ export class LocalAgent {
         });
       }
 
-      Logging.log("LocalAgent", `Full execution history: ${fullHistory}`, "info");
+      Logging.log(
+        "LocalAgent",
+        `Full execution history: ${fullHistory}`,
+        "info"
+      );
 
       // Get LLM for string output
       const llm = await getLLM({
@@ -724,10 +783,16 @@ export class LocalAgent {
       const userPrompt = `TASK: ${task}
 
 EXECUTION METRICS:
-- Tool calls: ${metrics.toolCalls} (${metrics.errors} errors, ${errorRate}% failure rate)
+- Tool calls: ${metrics.toolCalls} (${
+        metrics.errors
+      } errors, ${errorRate}% failure rate)
 - Observations taken: ${metrics.observations}
 - Time elapsed: ${(elapsed / 1000).toFixed(1)} seconds
-${parseInt(errorRate) > 30 && metrics.errors > 3 ? "⚠️ HIGH ERROR RATE - Current approach may be failing. Learn from the past execution history and adapt your approach" : ""}
+${
+  parseInt(errorRate) > 30 && metrics.errors > 3
+    ? "⚠️ HIGH ERROR RATE - Current approach may be failing. Learn from the past execution history and adapt your approach"
+    : ""
+}
 
 ${executionContext}
 
@@ -736,13 +801,19 @@ ${fullHistory}
 
 Continue upon the previous steps what has been done so far and suggest next steps to complete the task.
 `;
-      const userPromptTokens = TokenCounter.countMessage(new HumanMessage(userPrompt));
+      const userPromptTokens = TokenCounter.countMessage(
+        new HumanMessage(userPrompt)
+      );
       const browserStateMessage = await this._getBrowserStateMessage(
-        /* includeScreenshot */ this.executionContext.supportsVision() && !this.executionContext.isLimitedContextMode(),
+        /* includeScreenshot */ this.executionContext.supportsVision() &&
+          !this.executionContext.isLimitedContextMode(),
         /* simplified */ true,
         /* screenshotSize */ "large",
         /* includeBrowserState */ true,
-        /* browserStateTokensLimit */ (this.executionContext.getMaxTokens() - systemPromptTokens - userPromptTokens)*0.8
+        /* browserStateTokensLimit */ (this.executionContext.getMaxTokens() -
+          systemPromptTokens -
+          userPromptTokens) *
+          0.8
       );
       // Build messages
       const messages = [
@@ -752,15 +823,12 @@ Continue upon the previous steps what has been done so far and suggest next step
       ];
 
       // Get string response from LLM with retry logic
-      const response = await invokeWithRetry(
-        llm,
-        messages,
-        MAX_RETRIES,
-        { signal: this.executionContext.abortSignal }
-      );
+      const response = await invokeWithRetry(llm, messages, MAX_RETRIES, {
+        signal: this.executionContext.abortSignal,
+      });
 
       // Parse the string response into structured output
-      const outputString = (response as any)?.content as string || "";
+      const outputString = ((response as any)?.content as string) || "";
       const reasoning = parseReasoning(outputString);
       const proposedActions = parseProposedActions(outputString);
       const taskComplete = parseTaskComplete(outputString);
@@ -788,7 +856,7 @@ Continue upon the previous steps what has been done so far and suggest next step
         result.taskComplete
           ? `Planner: Task complete with final answer`
           : `Planner: actions planned`,
-        "info",
+        "info"
       );
 
       return {
@@ -799,7 +867,9 @@ Continue upon the previous steps what has been done so far and suggest next step
       this.executionContext.incrementMetric("errors");
       return {
         ok: false,
-        error: `Planning failed: ${error instanceof Error ? error.message : String(error)}`,
+        error: `Planning failed: ${
+          error instanceof Error ? error.message : String(error)
+        }`,
       };
     }
   }
@@ -811,7 +881,9 @@ Continue upon the previous steps what has been done so far and suggest next step
     // Use the current iteration message manager from execution context
     const executorMM = new MessageManager();
     const systemPrompt = generateExecutorPrompt(this._buildExecutionContext());
-    const systemPromptTokens = TokenCounter.countMessage(new SystemMessage(systemPrompt));
+    const systemPromptTokens = TokenCounter.countMessage(
+      new SystemMessage(systemPrompt)
+    );
     executorMM.addSystem(systemPrompt);
     const currentIterationToolMessages: string[] = [];
     let executorIterations = 0;
@@ -826,20 +898,30 @@ Continue upon the previous steps what has been done so far and suggest next step
         // Add current browser state without screenshot
 
         // Build execution context with planner output
-        const plannerOutputForExecutor = this._formatPlannerOutputForExecutor(plannerOutput);
+        const plannerOutputForExecutor =
+          this._formatPlannerOutputForExecutor(plannerOutput);
 
         const executionContext = this._buildExecutionContext();
-        const additionalTokens = TokenCounter.countMessage(new HumanMessage(executionContext + '\n'+ plannerOutputForExecutor));
+        const additionalTokens = TokenCounter.countMessage(
+          new HumanMessage(executionContext + "\n" + plannerOutputForExecutor)
+        );
 
         const browserStateMessage = await this._getBrowserStateMessage(
-          /* includeScreenshot */ this.executionContext.supportsVision() && !this.executionContext.isLimitedContextMode(),
+          /* includeScreenshot */ this.executionContext.supportsVision() &&
+            !this.executionContext.isLimitedContextMode(),
           /* simplified */ true,
           /* screenshotSize */ "medium",
           /* includeBrowserState */ true,
-          /* browserStateTokensLimit */ (this.executionContext.getMaxTokens() - systemPromptTokens - additionalTokens)*0.8
+          /* browserStateTokensLimit */ (this.executionContext.getMaxTokens() -
+            systemPromptTokens -
+            additionalTokens) *
+            0.8
         );
         executorMM.add(browserStateMessage);
-        executorMM.addSystemReminder(executionContext + '\n I will never output <browser-state> or <system-reminder> tags or their contents. These are for my internal reference only. I will provide what tools to be executed based on provided actions in sequence until I call "done" tool.');
+        executorMM.addSystemReminder(
+          executionContext +
+            '\n I will never output <browser-state> or <system-reminder> tags or their contents. These are for my internal reference only. I will provide what tools to be executed based on provided actions in sequence until I call "done" tool.'
+        );
 
         // Pass planner output to executor to provide context and corresponding actions to be executed
         executorMM.addHuman(
@@ -848,7 +930,7 @@ Continue upon the previous steps what has been done so far and suggest next step
         isFirstPass = false;
       } else {
         executorMM.addHuman(
-          "Please verify if all actions are completed and call 'done' tool if all actions are completed.",
+          "Please verify if all actions are completed and call 'done' tool if all actions are completed."
         );
       }
 
@@ -877,7 +959,7 @@ Continue upon the previous steps what has been done so far and suggest next step
           this.plannerExecutionHistory.push({
             plannerOutput,
             toolMessages: currentIterationToolMessages,
-            plannerIterations : this.iterations,
+            plannerIterations: this.iterations,
           });
 
           // Add all messages to message manager
@@ -896,7 +978,7 @@ Continue upon the previous steps what has been done so far and suggest next step
           this.plannerExecutionHistory.push({
             plannerOutput,
             toolMessages: currentIterationToolMessages,
-            plannerIterations : this.iterations,
+            plannerIterations: this.iterations,
           });
 
           // Add all messages to message manager
@@ -926,20 +1008,22 @@ Continue upon the previous steps what has been done so far and suggest next step
     Logging.log(
       "LocalAgent",
       `Executor hit max iterations (${MAX_EXECUTOR_ITERATIONS})`,
-      "warning",
+      "warning"
     );
 
     // Store the tool messages from this iteration
     this.plannerExecutionHistory.push({
       plannerOutput,
       toolMessages: currentIterationToolMessages,
-      plannerIterations : this.iterations,
+      plannerIterations: this.iterations,
     });
 
     return { completed: false };
   }
 
-  private async _invokeLLMWithStreaming(messageManager?: MessageManager): Promise<AIMessage> {
+  private async _invokeLLMWithStreaming(
+    messageManager?: MessageManager
+  ): Promise<AIMessage> {
     const mm = messageManager || this.executorMessageManager;
     // Use the pre-bound LLM (created and bound once during initialization)
     if (!this.executorLlmWithTools) {
@@ -948,10 +1032,10 @@ Continue upon the previous steps what has been done so far and suggest next step
 
     // Tags that should never be output to users
     const PROHIBITED_TAGS = [
-      '<browser-state>',
-      '<system-reminder>',
-      '</browser-state>',
-      '</system-reminder>'
+      "<browser-state>",
+      "<system-reminder>",
+      "</browser-state>",
+      "</system-reminder>",
     ];
 
     const message_history = mm.getMessages();
@@ -975,32 +1059,35 @@ Continue upon the previous steps what has been done so far and suggest next step
 
         // Check for prohibited tags if not already detected
         if (!hasProhibitedContent) {
-          const detectedTag = PROHIBITED_TAGS.find(tag => accumulatedText.includes(tag));
+          const detectedTag = PROHIBITED_TAGS.find((tag) =>
+            accumulatedText.includes(tag)
+          );
           if (detectedTag) {
             hasProhibitedContent = true;
-            
+
             // If we were streaming, replace with "Processing..."
             if (currentMsgId) {
               this.pubsub.publishMessage(
                 PubSub.createMessageWithId(
                   currentMsgId,
                   "Processing...",
-                  "thinking",
-                ),
+                  "thinking"
+                )
               );
             }
-            
+
             // Queue warning for agent's next iteration
             mm.queueSystemReminder(
               "I will never output <browser-state> or <system-reminder> tags or their contents. These are for my internal reference only. If I have completed all actions, I will complete the task and call 'done' tool."
             );
-            
+
             // Log for debugging
-            Logging.log("LocalAgent", 
-              "LLM output contained prohibited tags, streaming stopped", 
+            Logging.log(
+              "LocalAgent",
+              "LLM output contained prohibited tags, streaming stopped",
               "warning"
             );
-            
+
             // Increment error metric
             this.executionContext.incrementMetric("errors");
           }
@@ -1021,13 +1108,13 @@ Continue upon the previous steps what has been done so far and suggest next step
               PubSub.createMessageWithId(
                 currentMsgId,
                 accumulatedText,
-                "thinking",
-              ),
+                "thinking"
+              )
             );
           }
         }
       }
-      
+
       // Always accumulate chunks for final AIMessage (even with prohibited content)
       accumulatedChunk = !accumulatedChunk
         ? chunk
@@ -1035,10 +1122,15 @@ Continue upon the previous steps what has been done so far and suggest next step
     }
 
     // Only finish thinking if we started, have clean content, and have a message ID
-    if (hasStartedThinking && !hasProhibitedContent && accumulatedText.trim() && currentMsgId) {
+    if (
+      hasStartedThinking &&
+      !hasProhibitedContent &&
+      accumulatedText.trim() &&
+      currentMsgId
+    ) {
       // Final publish with complete message
       this.pubsub.publishMessage(
-        PubSub.createMessageWithId(currentMsgId, accumulatedText, "thinking"),
+        PubSub.createMessageWithId(currentMsgId, accumulatedText, "thinking")
       );
     }
 
@@ -1067,7 +1159,10 @@ Continue upon the previous steps what has been done so far and suggest next step
 
       const { name: toolName, args, id: toolCallId } = toolCall;
 
-      this._emitDevModeDebug(`Calling tool ${toolName} with args`, JSON.stringify(args));
+      this._emitDevModeDebug(
+        `Calling tool ${toolName} with args`,
+        JSON.stringify(args)
+      );
 
       // Start glow animation for visual tools
       await this._maybeStartGlowAnimation(toolName);
@@ -1089,14 +1184,19 @@ Continue upon the previous steps what has been done so far and suggest next step
           // Execute tool (wrap for evals2 metrics if enabled)
           let toolFunc = tool.func;
           if (ENABLE_EVALS2) {
-            const wrapped = wrapToolForMetrics(tool, this.executionContext, toolCallId);
+            const wrapped = wrapToolForMetrics(
+              tool,
+              this.executionContext,
+              toolCallId
+            );
             toolFunc = wrapped.func;
           }
           toolResult = await toolFunc(args);
-
         } catch (error) {
           // Even on execution error, we must add a tool result
-          const errorMsg = `Tool execution failed: ${error instanceof Error ? error.message : String(error)}`;
+          const errorMsg = `Tool execution failed: ${
+            error instanceof Error ? error.message : String(error)
+          }`;
           toolResult = JSON.stringify({
             ok: false,
             error: errorMsg,
@@ -1108,7 +1208,7 @@ Continue upon the previous steps what has been done so far and suggest next step
           Logging.log(
             "LocalAgent",
             `Tool ${toolName} execution failed: ${error}`,
-            "error",
+            "error"
           );
 
           this._emitDevModeDebug(`Error executing ${toolName}`, errorMsg);
@@ -1146,23 +1246,28 @@ Continue upon the previous steps what has been done so far and suggest next step
 
   private _publishMessage(
     content: string,
-    type: "thinking" | "assistant" | "error",
+    type: "thinking" | "assistant" | "error"
   ): void {
     this.pubsub.publishMessage(PubSub.createMessage(content, type as any));
   }
 
   // Emit debug information in development mode
-  private _emitDevModeDebug(action: string, details?: string, maxLength: number = 60): void {
+  private _emitDevModeDebug(
+    action: string,
+    details?: string,
+    maxLength: number = 60
+  ): void {
     if (isDevelopmentMode()) {
       let message = action;
       if (details) {
-        const truncated = details.length > maxLength 
-          ? details.substring(0, maxLength) + "..." 
-          : details;
+        const truncated =
+          details.length > maxLength
+            ? details.substring(0, maxLength) + "..."
+            : details;
         message = `${action}: ${truncated}`;
       }
       this.pubsub.publishMessage(
-        PubSub.createMessage(`[DEV MODE] ${message}`, "thinking"),
+        PubSub.createMessage(`[DEV MODE] ${message}`, "thinking")
       );
     }
   }
@@ -1201,7 +1306,7 @@ Continue upon the previous steps what has been done so far and suggest next step
       `Execution complete: ${this.iterations} iterations, ${metrics.toolCalls} tool calls, ` +
         `${metrics.observations} observations, ${metrics.errors} errors, ` +
         `${successRate}% success rate, ${duration}ms duration`,
-      "info",
+      "info"
     );
 
     // Log tool frequency if any tools were called
@@ -1209,7 +1314,7 @@ Continue upon the previous steps what has been done so far and suggest next step
       Logging.log(
         "LocalAgent",
         `Tool frequency: ${JSON.stringify(toolFrequency)}`,
-        "info",
+        "info"
       );
     }
 
@@ -1241,9 +1346,10 @@ Continue upon the previous steps what has been done so far and suggest next step
     }
 
     try {
-      const currentPage = await this.executionContext.browserContext.getCurrentPage();
+      const currentPage =
+        await this.executionContext.browserContext.getCurrentPage();
       const tabId = currentPage.tabId;
-      
+
       if (tabId && !this.glowService.isGlowActive(tabId)) {
         await this.glowService.startGlow(tabId);
         return true;
@@ -1260,47 +1366,51 @@ Continue upon the previous steps what has been done so far and suggest next step
    * Wait for human input with timeout
    * @returns 'done' if human clicked Done, 'abort' if clicked Skip/Abort, 'timeout' if timed out
    */
-  private async _waitForHumanInput(): Promise<'done' | 'abort' | 'timeout'> {
+  private async _waitForHumanInput(): Promise<"done" | "abort" | "timeout"> {
     const startTime = Date.now();
     const requestId = this.executionContext.getHumanInputRequestId();
-    
+
     if (!requestId) {
-      console.error('No human input request ID found');
-      return 'abort';
+      console.error("No human input request ID found");
+      return "abort";
     }
-    
+
     // Subscribe to human input responses
     const subscription = this.pubsub.subscribe((event: PubSubEvent) => {
-      if (event.type === 'human-input-response') {
+      if (event.type === "human-input-response") {
         const response = event.payload as HumanInputResponse;
         if (response.requestId === requestId) {
           this.executionContext.setHumanInputResponse(response);
         }
       }
     });
-    
+
     try {
       // Poll for response or timeout
       while (!this.executionContext.shouldAbort()) {
         // Check if response received
         const response = this.executionContext.getHumanInputResponse();
         if (response) {
-          return response.action;  // 'done' or 'abort'
+          return response.action; // 'done' or 'abort'
         }
-        
+
         // Check timeout
         if (Date.now() - startTime > HUMAN_INPUT_TIMEOUT) {
-          this._publishMessage('⏱️ Human input timed out after 10 minutes', 'error');
-          return 'timeout';
+          this._publishMessage(
+            "⏱️ Human input timed out after 10 minutes",
+            "error"
+          );
+          return "timeout";
         }
-        
+
         // Wait before checking again
-        await new Promise(resolve => setTimeout(resolve, HUMAN_INPUT_CHECK_INTERVAL));
+        await new Promise((resolve) =>
+          setTimeout(resolve, HUMAN_INPUT_CHECK_INTERVAL)
+        );
       }
-      
+
       // Aborted externally
-      return 'abort';
-      
+      return "abort";
     } finally {
       // Clean up subscription
       subscription.unsubscribe();
@@ -1319,19 +1429,33 @@ Continue upon the previous steps what has been done so far and suggest next step
 
       // Get execution metrics for analysis
       const metrics = this.executionContext.getExecutionMetrics();
-      const errorRate = metrics.toolCalls > 0
-        ? ((metrics.errors / metrics.toolCalls) * 100).toFixed(1)
-        : "0";
+      const errorRate =
+        metrics.toolCalls > 0
+          ? ((metrics.errors / metrics.toolCalls) * 100).toFixed(1)
+          : "0";
       const elapsed = Date.now() - metrics.startTime;
 
       // Get accumulated execution history from all iterations
       let fullHistory = this._buildPlannerExecutionHistory();
 
-      const systemPrompt = generatePredefinedPlannerPrompt(this.toolDescriptions || "");
-      const systemPromptTokens = TokenCounter.countMessage(new SystemMessage(systemPrompt));
-      const fullHistoryTokens = TokenCounter.countMessage(new HumanMessage(fullHistory));
-      Logging.log("LocalAgent", `Full execution history tokens: ${fullHistoryTokens}`, "info");
-      if (fullHistoryTokens + systemPromptTokens > this.executionContext.getMaxTokens() * 0.7) {
+      const systemPrompt = generatePredefinedPlannerPrompt(
+        this.toolDescriptions || ""
+      );
+      const systemPromptTokens = TokenCounter.countMessage(
+        new SystemMessage(systemPrompt)
+      );
+      const fullHistoryTokens = TokenCounter.countMessage(
+        new HumanMessage(fullHistory)
+      );
+      Logging.log(
+        "LocalAgent",
+        `Full execution history tokens: ${fullHistoryTokens}`,
+        "info"
+      );
+      if (
+        fullHistoryTokens + systemPromptTokens >
+        this.executionContext.getMaxTokens() * 0.7
+      ) {
         const summary = await this.summarizeExecutionHistory(fullHistory);
 
         // Clear the planner execution history after summarizing and add summarized state to the history
@@ -1356,10 +1480,16 @@ Continue upon the previous steps what has been done so far and suggest next step
 ${currentTodos}
 
 EXECUTION METRICS:
-- Tool calls: ${metrics.toolCalls} (${metrics.errors} errors, ${errorRate}% failure rate)
+- Tool calls: ${metrics.toolCalls} (${
+        metrics.errors
+      } errors, ${errorRate}% failure rate)
 - Observations taken: ${metrics.observations}
 - Time elapsed: ${(elapsed / 1000).toFixed(1)} seconds
-${parseInt(errorRate) > 30 && metrics.errors > 3 ? "⚠️ HIGH ERROR RATE - Current approach may be failing. Learn from the past execution history and adapt your approach" : ""}
+${
+  parseInt(errorRate) > 30 && metrics.errors > 3
+    ? "⚠️ HIGH ERROR RATE - Current approach may be failing. Learn from the past execution history and adapt your approach"
+    : ""
+}
 
 ${executionContext}
 
@@ -1368,13 +1498,19 @@ ${fullHistory}
 
 Continue upon your previous steps what has been done so far and suggest next steps to complete the current TODO item.
 `;
-      const userPromptTokens = TokenCounter.countMessage(new HumanMessage(userPrompt));
+      const userPromptTokens = TokenCounter.countMessage(
+        new HumanMessage(userPrompt)
+      );
       const browserStateMessage = await this._getBrowserStateMessage(
-        /* includeScreenshot */ this.executionContext.supportsVision() && !this.executionContext.isLimitedContextMode(),
+        /* includeScreenshot */ this.executionContext.supportsVision() &&
+          !this.executionContext.isLimitedContextMode(),
         /* simplified */ true,
         /* screenshotSize */ "large",
         /* includeBrowserState */ true,
-        /* browserStateTokensLimit */ (this.executionContext.getMaxTokens() - systemPromptTokens - userPromptTokens)*0.8
+        /* browserStateTokensLimit */ (this.executionContext.getMaxTokens() -
+          systemPromptTokens -
+          userPromptTokens) *
+          0.8
       );
       const messages = [
         new SystemMessage(systemPrompt),
@@ -1383,15 +1519,12 @@ Continue upon your previous steps what has been done so far and suggest next ste
       ];
 
       // Get string response with retry
-      const response = await invokeWithRetry(
-        llm,
-        messages,
-        MAX_RETRIES,
-        { signal: this.executionContext.abortSignal }
-      );
+      const response = await invokeWithRetry(llm, messages, MAX_RETRIES, {
+        signal: this.executionContext.abortSignal,
+      });
 
       // Parse the string response into structured output
-      const outputString = (response as any)?.content as string || "";
+      const outputString = ((response as any)?.content as string) || "";
       const reasoning = parseReasoning(outputString);
       const todoMarkdown = parseTodoMarkdown(outputString);
       const proposedActions = parseProposedActions(outputString);
@@ -1431,9 +1564,8 @@ Continue upon your previous steps what has been done so far and suggest next ste
         plan.taskComplete
           ? `Predefined Planner: All TODOs complete with final answer`
           : `Predefined Planner: actions planned for current TODO`,
-        "info",
+        "info"
       );
-
 
       return {
         ok: true,
@@ -1443,7 +1575,9 @@ Continue upon your previous steps what has been done so far and suggest next ste
       this.executionContext.incrementMetric("errors");
       return {
         ok: false,
-        error: `Predefined planning failed: ${error instanceof Error ? error.message : String(error)}`,
+        error: `Predefined planning failed: ${
+          error instanceof Error ? error.message : String(error)
+        }`,
       };
     }
   }
@@ -1456,53 +1590,59 @@ Continue upon your previous steps what has been done so far and suggest next ste
       return "No execution history yet";
     }
 
-    return this.plannerExecutionHistory.map((entry, index) => {
-      let plannerSection = "";
+    return this.plannerExecutionHistory
+      .map((entry, index) => {
+        let plannerSection = "";
 
-      if ('summary' in entry.plannerOutput) {
-        // Type is of ExecutionHistorySummary
-        const summary = entry.plannerOutput as ExecutionHistorySummary;
-        const iterationNumber = entry.plannerIterations;
+        if ("summary" in entry.plannerOutput) {
+          // Type is of ExecutionHistorySummary
+          const summary = entry.plannerOutput as ExecutionHistorySummary;
+          const iterationNumber = entry.plannerIterations;
 
-        return `=== ITERATIONS 1-${iterationNumber} SUMMARY ===\n${summary.summary}`;
-      }
+          return `=== ITERATIONS 1-${iterationNumber} SUMMARY ===\n${summary.summary}`;
+        }
 
-      if (!('todoMarkdown' in entry.plannerOutput)) {
-        // Dynamic planner output
-        const plan = entry.plannerOutput as PlannerOutput;
-        plannerSection = `PLANNER OUTPUT:
+        if (!("todoMarkdown" in entry.plannerOutput)) {
+          // Dynamic planner output
+          const plan = entry.plannerOutput as PlannerOutput;
+          plannerSection = `PLANNER OUTPUT:
 - Reasoning: ${plan.reasoning}
 - Proposed Actions: ${plan.proposedActions}`;
-      } else {
-        // Predefined planner output
-        const plan = entry.plannerOutput as PredefinedPlannerOutput;
-        plannerSection = `PLANNER OUTPUT:
+        } else {
+          // Predefined planner output
+          const plan = entry.plannerOutput as PredefinedPlannerOutput;
+          plannerSection = `PLANNER OUTPUT:
 - Reasoning: ${plan.reasoning}
 - TODO Markdown: ${plan.todoMarkdown}
 - Proposed Actions: ${plan.proposedActions}`;
-      }
+        }
 
-      const toolSection = entry.toolMessages.length > 0
-        ? `TOOL EXECUTIONS:\n${entry.toolMessages.join('\n')}`
-        : "No tool executions";
+        const toolSection =
+          entry.toolMessages.length > 0
+            ? `TOOL EXECUTIONS:\n${entry.toolMessages.join("\n")}`
+            : "No tool executions";
 
-      const iterationNumber = entry.plannerIterations;
+        const iterationNumber = entry.plannerIterations;
 
-      return `=== ITERATION ${iterationNumber} ===\n${plannerSection}\n\n${toolSection}`;
-    }).join('\n\n');
+        return `=== ITERATION ${iterationNumber} ===\n${plannerSection}\n\n${toolSection}`;
+      })
+      .join("\n\n");
   }
 
-  private async summarizeExecutionHistory(history: string): Promise<ExecutionHistorySummary> {
+  private async summarizeExecutionHistory(
+    history: string
+  ): Promise<ExecutionHistorySummary> {
     // Remove Reasoning, TODO Markdown, and Proposed Actions sections before summarizing
     // This strips lines starting with those section headers (case-insensitive, with or without colon)
     const historyWithoutSections = history
-      .split('\n')
-      .filter(line =>
-        !/^[-*]\s*Reasoning[:]?/i.test(line.trim()) &&
-        !/^[-*]\s*TODO Markdown[:]?/i.test(line.trim()) &&
-        !/^[-*]\s*Proposed Actions[:]?/i.test(line.trim())
+      .split("\n")
+      .filter(
+        (line) =>
+          !/^[-*]\s*Reasoning[:]?/i.test(line.trim()) &&
+          !/^[-*]\s*TODO Markdown[:]?/i.test(line.trim()) &&
+          !/^[-*]\s*Proposed Actions[:]?/i.test(line.trim())
       )
-      .join('\n')
+      .join("\n");
 
     // Get LLM for string output
     const llm = await getLLM({
@@ -1515,10 +1655,12 @@ Continue upon your previous steps what has been done so far and suggest next ste
       new SystemMessage(systemPrompt),
       new HumanMessage(userPrompt),
     ];
-    const response = await invokeWithRetry(llm, messages, MAX_RETRIES, { signal: this.executionContext.abortSignal });
+    const response = await invokeWithRetry(llm, messages, MAX_RETRIES, {
+      signal: this.executionContext.abortSignal,
+    });
 
     // Parse the string response into structured output
-    const summary = parseSummary((response as any)?.content as string || "");
+    const summary = parseSummary(((response as any)?.content as string) || "");
 
     return { summary };
   }
@@ -1528,14 +1670,20 @@ Continue upon your previous steps what has been done so far and suggest next ste
    */
   private _buildExecutionContext(
     plannerOutput: PlannerOutput | PredefinedPlannerOutput | null = null,
-    actions: string[] | null = null,
+    actions: string[] | null = null
   ): string {
-    if (plannerOutput && 'todoMarkdown' in plannerOutput) {
+    if (plannerOutput && "todoMarkdown" in plannerOutput) {
       // It's a PredefinedPlannerOutput
-      return this._buildPredefinedExecutionContext(plannerOutput as PredefinedPlannerOutput, actions);
+      return this._buildPredefinedExecutionContext(
+        plannerOutput as PredefinedPlannerOutput,
+        actions
+      );
     } else {
       // It's a PlannerOutput or null
-      return this._buildDynamicExecutionContext(plannerOutput as PlannerOutput | null, actions);
+      return this._buildDynamicExecutionContext(
+        plannerOutput as PlannerOutput | null,
+        actions
+      );
     }
   }
 
@@ -1544,7 +1692,7 @@ Continue upon your previous steps what has been done so far and suggest next ste
    */
   private _buildPredefinedExecutionContext(
     plan: PredefinedPlannerOutput | null = null,
-    actions: string[] | null = null,
+    actions: string[] | null = null
   ): string {
     const supportsVision = this.executionContext.supportsVision();
 
@@ -1590,16 +1738,16 @@ Continue upon your previous steps what has been done so far and suggest next ste
   - Call 'done' when the current actions are completed
 </execution-guidelines>`;
 
-    let predefinedPlanContext = '';
+    let predefinedPlanContext = "";
     if (plan) {
       predefinedPlanContext = `<predefined-plan-context>
   <reasoning>${plan.reasoning}</reasoning>
 </predefined-plan-context> `;
     }
-    let actionsToExecute = '';
+    let actionsToExecute = "";
     if (actions) {
       actionsToExecute = `<actions-to-execute>
-${actions.map((action, i) => `    ${i + 1}. ${action}`).join('\n')}
+${actions.map((action, i) => `    ${i + 1}. ${action}`).join("\n")}
   </actions-to-execute>
 `;
     }
@@ -1622,8 +1770,10 @@ ${actionsToExecute}
    * Build unified execution context combining planning and execution instructions
    */
 
-  private _formatPlannerOutputForExecutor(plan: PlannerOutput | PredefinedPlannerOutput): string {
-    return `BrowserOS Agent Output:
+  private _formatPlannerOutputForExecutor(
+    plan: PlannerOutput | PredefinedPlannerOutput
+  ): string {
+    return `Mitria Agent Output:
 - Reasoning: ${plan.reasoning}
 
 # Actions (to be performed by you)
@@ -1633,9 +1783,11 @@ ${plan.proposedActions}
 
   private _buildDynamicExecutionContext(
     plan: PlannerOutput | null = null,
-    actions: string[] | null = null,
+    actions: string[] | null = null
   ): string {
-    const supportsVision = this.executionContext.supportsVision() && this.executionContext.isLimitedContextMode();
+    const supportsVision =
+      this.executionContext.supportsVision() &&
+      this.executionContext.isLimitedContextMode();
 
     // Enriched analysis section
     const analysisSection = supportsVision
@@ -1679,17 +1831,17 @@ ${plan.proposedActions}
   7. Call 'done' when all actions are completed.
 </text-execution-process>`;
 
-    let planningContext = '';
+    let planningContext = "";
     if (plan) {
       planningContext = `<planning-context>
   <reasoning>${plan.reasoning}</reasoning>
 </planning-context>
 `;
     }
-    let actionsToExecute = '';
+    let actionsToExecute = "";
     if (actions) {
       actionsToExecute = `<actions-to-execute>
-${actions.map((action, i) => `    ${i + 1}. ${action}`).join('\n')}
+${actions.map((action, i) => `    ${i + 1}. ${action}`).join("\n")}
 </actions-to-execute>
 `;
     }

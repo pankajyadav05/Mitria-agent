@@ -401,7 +401,7 @@ export const Header = memo(function Header({
               onClick={handleCancel}
               variant="ghost"
               size="sm"
-              className="h-9 w-9 p-0 rounded-xl hover:bg-red-100 dark:hover:bg-red-900/20 hover:text-red-600 dark:hover:text-red-400 transition-all duration-300"
+              className="h-9 w-9 p-0 rounded-xl hover:bg-red-100 dark:hover:bg-red-900/20 hover:text-red-600 dark:hover:text-destructive-400 transition-all duration-300"
               aria-label="Pause current task"
               title="Pause"
             >
@@ -415,8 +415,8 @@ export const Header = memo(function Header({
               onClick={handleReset}
               variant="ghost"
               size="sm"
-              className="h-9 w-9 p-0 rounded-xl hover:bg-orange-100 dark:hover:bg-orange-900/20 hover:text-orange-600 dark:hover:text-orange-400 transition-all duration-300"
-              aria-label="Reset conversation"
+              className="h-9 w-9 p-0 rounded-xl hover:bg-red-100 dark:hover:bg-red-900/20 hover:text-red-600 dark:hover:text-destructive-400 transition-all duration-300"
+              aria-label="Pause current task"
               title="Reset"
             >
               <RotateCcw className="w-4 h-4" />

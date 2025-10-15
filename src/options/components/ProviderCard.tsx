@@ -1,8 +1,8 @@
 import React from "react";
-import { MitriaProvider } from "@/lib/llm/settings/browserOSTypes";
+import { BrowserOSProvider } from "@/lib/llm/settings/browserOSTypes";
 
 interface ProviderCardProps {
-  provider: MitriaProvider;
+  provider: BrowserOSProvider;
   isDefault: boolean;
   onEdit: () => void;
   onDelete: () => void;
