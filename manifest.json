@@ -47,7 +47,7 @@
         "default": "Ctrl+E",
         "mac": "Command+E"
       },
-      "description": "Toggle the Nxtscape side panel"
+      "description": "Toggle the Mitria side panel"
     }
   },
   "icons": {
